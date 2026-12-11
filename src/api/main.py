@@ -13,6 +13,7 @@ from slowapi.util import get_remote_address
 from PIL import Image
 import base64
 import io
+import logging
 import time
 from pathlib import Path
 from typing import List, Optional
@@ -45,6 +46,22 @@ from .logger import logger
 from src.video.analyzer import create_enhanced_video_analyzer
 
 import httpx
+
+
+# Journaux : seuls le type de média, la taille et le statut sont écrits,
+# jamais de nom de fichier ni d'URL. Le journal d'accès d'uvicorn (adresse IP,
+# route) est coupé ; httpx et httpcore, qui écrivent l'URL ou l'hôte aux
+# niveaux INFO et DEBUG, sont limités aux avertissements.
+logging.getLogger("uvicorn.access").disabled = True
+logging.getLogger("httpx").setLevel(logging.WARNING)
+logging.getLogger("httpcore").setLevel(logging.WARNING)
+
+MEDIA_ROUTES = {
+    "/predict": "image",
+    "/predict/video": "video",
+    "/predict/image/url": "url-image",
+    "/predict/video/url": "url-video",
+}
 
 
 # Pydantic Models
@@ -140,11 +157,13 @@ stats = APIStats()
 
 @app.middleware("http")
 async def log_requests(request: Request, call_next):
-    start_time = time.time()
-    logger.info(f"Request: {request.method} {request.url.path}")
     response = await call_next(request)
-    process_time = time.time() - start_time
-    logger.info(f"Response: {response.status_code} - Time: {process_time:.3f}s")
+    media = MEDIA_ROUTES.get(request.url.path)
+    if media and request.method == "POST":
+        failed = response.status_code >= 400 or getattr(request.state, "analysis_failed", False)
+        size = getattr(request.state, "size_bytes", None)
+        size_kb = f"{size / 1024:.1f}" if size is not None else "unknown"
+        logger.info(f"media={media} size_kb={size_kb} status={'error' if failed else 'success'}")
     return response
 
 
@@ -166,10 +185,10 @@ async def startup_event():
     model_path = Path(model_path)
 
     if not model_path.is_file():
-        logger.error(f"Model not found: {model_path}")
+        logger.error("Model not found")
         raise FileNotFoundError(f"ConvNeXt model not found: {model_path}")
 
-    logger.info(f"Loading ConvNeXt-Base Enhanced from: {model_path}")
+    logger.info("Loading ConvNeXt-Base Enhanced")
     get_predictor(model_path=str(model_path), device="cpu")
 
     logger.info("DeepGuard API v2 Enhanced ready!")
@@ -228,13 +247,6 @@ async def model_info():
                 "datasets": ["FaceForensics++", "Celeb-DF"],
                 "total_images": "28,000+",
                 "methods": ["Deepfakes", "Face2Face", "FaceSwap", "NeuralTextures", "Celeb-DF"]
-            },
-            "performance": {
-                "test_accuracy": "98.05%",
-                "precision": "98.21%",
-                "recall": "98.84%",
-                "f1_score": "98.52%",
-                "auc_roc": "0.9928"
             }
         },
         "capabilities": {
@@ -257,7 +269,6 @@ async def get_metrics():
     return {
         "statistics": stats.get_stats(),
         "model": {
-            "accuracy": "98.05%",
             "version": "ConvNeXt-Base v3"
         }
     }
@@ -280,11 +291,11 @@ async def predict_deepfake(
     - **file**: Image file (JPEG, PNG, WebP, BMP)
     - **include_gradcam**: Include Grad-CAM heatmap and explainability (default: True)
     """
-    logger.info(f"New image prediction: {file.filename}, gradcam={include_gradcam}")
 
     try:
         validate_image_file(file.filename, file.content_type)
         contents = await read_upload_limited(file, MAX_FILE_SIZE)
+        request.state.size_bytes = len(contents)
         image = validate_image_content(contents)
         validate_image_dimensions(image)
 
@@ -298,16 +309,6 @@ async def predict_deepfake(
         result['filename'] = file.filename
         result['image_size'] = list(image.size)
         result['file_size_kb'] = round(len(contents) / 1024, 2)
-        
-        # Métriques du modèle
-        result['model_metrics'] = {
-            'accuracy': '98.05%',
-            'precision': '98.21%',
-            'recall': '98.84%',
-            'f1_score': '98.52%',
-            'auc_roc': '0.9928',
-            'training_samples': '28,000+'
-        }
 
         stats.record_prediction(result['is_deepfake'], result['confidence'], 'image')
         return JSONResponse(content=result)
@@ -317,7 +318,7 @@ async def predict_deepfake(
         raise e
     except Exception as e:
         stats.record_error()
-        logger.error(f"Prediction error: {e}", exc_info=True)
+        logger.error(f"media=image error_type={type(e).__name__}")
         raise HTTPException(status_code=500, detail="Image analysis failed.")
 
 
@@ -344,14 +345,12 @@ async def predict_image_from_url(
     if not url or not isinstance(url, str):
         raise HTTPException(status_code=400, detail="Missing or invalid 'url' field.")
 
-    logger.info(f"Image analysis from URL: {url}")
-
     # Protection SSRF : schéma + IP résolue validés AVANT toute connexion.
     # Même garde que /predict/video/url.
     try:
         url = validate_public_url(url)
     except BlockedURLError as e:
-        logger.warning(f"Blocked URL rejected: {url} ({e.reason})")
+        logger.warning(f"media=url-image error_type={type(e).__name__}")
         raise HTTPException(status_code=400, detail="The provided URL is not allowed.")
 
     max_size_bytes = MAX_FILE_SIZE
@@ -380,9 +379,7 @@ async def predict_image_from_url(
                         try:
                             current_url = validate_redirect_target(next_url)
                         except BlockedURLError as e:
-                            logger.warning(
-                                f"Blocked redirect target: {next_url} ({e.reason})"
-                            )
+                            logger.warning(f"media=url-image error_type={type(e).__name__}")
                             raise HTTPException(
                                 status_code=400,
                                 detail="The provided URL is not allowed.",
@@ -423,6 +420,7 @@ async def predict_image_from_url(
 
         if not contents:
             raise HTTPException(status_code=400, detail="Downloaded image is empty.")
+        request.state.size_bytes = len(contents)
 
         # Validation du contenu réel (le Content-Type annoncé n'est pas fiable)
         image = validate_image_content(contents)
@@ -445,15 +443,6 @@ async def predict_image_from_url(
         result['image_base64'] = base64.b64encode(contents).decode('ascii')
         result['image_mime'] = mime
 
-        result['model_metrics'] = {
-            'accuracy': '98.05%',
-            'precision': '98.21%',
-            'recall': '98.84%',
-            'f1_score': '98.52%',
-            'auc_roc': '0.9928',
-            'training_samples': '28,000+'
-        }
-
         stats.record_prediction(result['is_deepfake'], result['confidence'], 'image')
         return JSONResponse(content=result)
 
@@ -462,7 +451,7 @@ async def predict_image_from_url(
         raise
     except Exception as e:
         stats.record_error()
-        logger.error(f"URL image error: {e}", exc_info=True)
+        logger.error(f"media=url-image error_type={type(e).__name__}")
         raise HTTPException(status_code=500, detail="Image analysis failed.")
 
 
@@ -501,8 +490,6 @@ async def predict_video(
     - **max_frames**: Maximum number of frames to analyze (5-60)
     - **include_thumbnails**: Include base64 thumbnails of frames
     """
-    logger.info(f"New video analysis: {file.filename}")
-
     video_extensions = {'.mp4', '.avi', '.mov', '.mkv', '.webm', '.ogg'}
     file_ext = Path(file.filename).suffix.lower()
 
@@ -518,6 +505,7 @@ async def predict_video(
             )
 
     content = await read_upload_limited(file, MAX_VIDEO_SIZE)
+    request.state.size_bytes = len(content)
     file_size_mb = len(content) / (1024 * 1024)
 
     # Vérification des magic bytes : l'extension et le Content-Type sont
@@ -544,20 +532,12 @@ async def predict_video(
 
         result['filename'] = file.filename
         result['file_size_mb'] = round(file_size_mb, 2)
-        
-        # Métriques du modèle
-        result['model_metrics'] = {
-            'accuracy': '98.05%',
-            'precision': '98.21%',
-            'recall': '98.84%',
-            'f1_score': '98.52%',
-            'auc_roc': '0.9928'
-        }
 
         if result.get('success', True):
             stats.record_prediction(result['is_deepfake'], result['confidence'], 'video')
         else:
             stats.record_error()
+            request.state.analysis_failed = True
 
         return JSONResponse(content=result)
 
@@ -567,7 +547,7 @@ async def predict_video(
 
     except Exception as e:
         stats.record_error()
-        logger.error(f"Video analysis error: {e}", exc_info=True)
+        logger.error(f"media=video error_type={type(e).__name__}")
         raise HTTPException(status_code=500, detail="Video analysis failed.")
 
     finally:
@@ -594,13 +574,11 @@ async def predict_video_from_url(
     if not url or not isinstance(url, str):
         raise HTTPException(status_code=400, detail="Missing or invalid 'url' field.")
 
-    logger.info(f"Video analysis from URL: {url}")
-
     # Protection SSRF : schéma + IP résolue validés AVANT toute connexion
     try:
         url = validate_public_url(url)
     except BlockedURLError as e:
-        logger.warning(f"Blocked URL rejected: {url} ({e.reason})")
+        logger.warning(f"media=url-video error_type={type(e).__name__}")
         raise HTTPException(status_code=400, detail="The provided URL is not allowed.")
 
     video_extensions = {'.mp4', '.avi', '.mov', '.mkv', '.webm', '.ogg'}
@@ -633,9 +611,7 @@ async def predict_video_from_url(
                         try:
                             current_url = validate_redirect_target(next_url)
                         except BlockedURLError as e:
-                            logger.warning(
-                                f"Blocked redirect target: {next_url} ({e.reason})"
-                            )
+                            logger.warning(f"media=url-video error_type={type(e).__name__}")
                             raise HTTPException(
                                 status_code=400,
                                 detail="The provided URL is not allowed.",
@@ -692,8 +668,8 @@ async def predict_video_from_url(
             else:
                 raise HTTPException(status_code=400, detail="Too many redirects.")
 
+        request.state.size_bytes = size
         file_size_mb = size / (1024 * 1024)
-        logger.info(f"Video downloaded: {temp_video_path} ({file_size_mb:.2f}MB)")
 
         predictor = get_predictor()
         video_analyzer = create_enhanced_video_analyzer(predictor, device='cpu')
@@ -708,19 +684,12 @@ async def predict_video_from_url(
         result['filename'] = Path(url.split('?')[0]).name or "video_from_url"
         result['source_url'] = url
         result['file_size_mb'] = round(file_size_mb, 2)
-        
-        result['model_metrics'] = {
-            'accuracy': '98.05%',
-            'precision': '98.21%',
-            'recall': '98.84%',
-            'f1_score': '98.52%',
-            'auc_roc': '0.9928'
-        }
 
         if result.get('success', True):
             stats.record_prediction(result['is_deepfake'], result['confidence'], 'video')
         else:
             stats.record_error()
+            request.state.analysis_failed = True
 
         return JSONResponse(content=result)
 
@@ -729,7 +698,7 @@ async def predict_video_from_url(
         raise
     except Exception as e:
         stats.record_error()
-        logger.error(f"URL video error: {e}", exc_info=True)
+        logger.error(f"media=url-video error_type={type(e).__name__}")
         raise HTTPException(status_code=500, detail="Video analysis failed.")
     finally:
         # Voir /predict/video : rmtree nettoie même si le téléchargement a

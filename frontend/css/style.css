@@ -584,7 +584,8 @@ body::before {
 
 .result-status {
     font-family: var(--font-heading);
-    font-size: 2.5rem;
+    font-size: 1.35rem;
+    line-height: 1.35;
     font-weight: 700;
     margin-bottom: 0.5rem;
 }
@@ -608,6 +609,22 @@ body::before {
 .result-description {
     color: var(--text-secondary);
     font-size: 0.95rem;
+}
+
+.result-warning {
+    margin-top: 0.75rem;
+}
+
+/* Footer (app page) */
+.app-footer {
+    padding: 2rem 1rem;
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+}
+
+.app-footer a {
+    color: var(--violet-light);
 }
 
 /* Result Placeholder */

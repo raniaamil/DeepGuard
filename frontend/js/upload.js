@@ -653,8 +653,8 @@ class UploadHandler {
 
     hideExplainabilitySections(type) {
         const sections = type === 'image'
-            ? ['imageExplainability', 'imageModelMetrics']
-            : ['videoTimeline', 'videoSuspiciousFrames', 'videoAnalysisStats', 'videoModelMetrics'];
+            ? ['imageExplainability']
+            : ['videoTimeline', 'videoSuspiciousFrames', 'videoAnalysisStats'];
 
         sections.forEach(id => {
             const el = document.getElementById(id);

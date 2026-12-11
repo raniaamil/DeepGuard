@@ -94,8 +94,6 @@ class EnhancedVideoAnalyzer:
             'height': height
         }
         
-        logger.info(f"Video: {total_frames} frames, {fps:.1f} FPS, {duration:.1f}s")
-        
         frames_data = []
         
         # Calculer les indices à extraire
@@ -124,7 +122,6 @@ class EnhancedVideoAnalyzer:
         
         cap.release()
         
-        logger.info(f"{len(frames_data)} frames extracted")
         return frames_data, video_metadata
 
     def _format_timestamp(self, seconds: float) -> str:
@@ -153,8 +150,6 @@ class EnhancedVideoAnalyzer:
             Dict avec résultats détaillés
         """
         start_time = time.time()
-        
-        logger.info(f"Enhanced video analysis: {video_path}")
         
         try:
             # Extraction des frames
@@ -235,7 +230,7 @@ class EnhancedVideoAnalyzer:
                         })
                         
                 except Exception as e:
-                    logger.warning(f"Error on frame {frame_info['frame_index']}: {e}")
+                    logger.warning(f"media=video frame error_type={type(e).__name__}")
                     timeline_data.append({
                         'frame_index': frame_info['frame_index'],
                         'sequence_index': frame_info['sequence_index'],
@@ -323,16 +318,15 @@ class EnhancedVideoAnalyzer:
                 ),
                 
                 # Infos modèle
-                'model_version': 'ConvNeXt-Base v3',
-                'model_accuracy': '98.05%'
+                'model_version': 'ConvNeXt-Base v3'
             }
             
-            logger.info(f"Analysis complete: {result['prediction']} ({confidence*100:.1f}%)")
+            logger.info(f"media=video status=success verdict={result['prediction']}")
             
             return result
             
         except Exception as e:
-            logger.error(f"Enhanced video analysis error: {e}")
+            logger.error(f"media=video error_type={type(e).__name__}")
             return {
                 'success': False,
                 'error': str(e),

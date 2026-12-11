@@ -35,7 +35,6 @@ def test_info():
     print(f"Status: {response.status_code}")
     data = response.json()
     print(f"Model: {data['model']['architecture']}")
-    print(f"Accuracy: {data['model']['performance']['test_accuracy']}%")
     assert response.status_code == 200
 
 

@@ -30,11 +30,6 @@ class ResultsDisplay {
             explainSection.innerHTML = this.generateExplainabilityHTML(result);
         }
 
-        const metricsSection = document.getElementById('imageModelMetrics');
-        if (metricsSection) {
-            metricsSection.style.display = 'block';
-            metricsSection.innerHTML = this.generateModelMetricsHTML(result.model_metrics);
-        }
         this.animateResults();
     }
 
@@ -62,11 +57,6 @@ class ResultsDisplay {
             statsSection.innerHTML = this.generateVideoStatsHTML(result);
         }
 
-        const metricsSection = document.getElementById('videoModelMetrics');
-        if (metricsSection) {
-            metricsSection.style.display = 'block';
-            metricsSection.innerHTML = this.generateModelMetricsHTML(result.model_metrics);
-        }
         this.animateResults();
     }
 
@@ -78,7 +68,6 @@ class ResultsDisplay {
         const status = isReal ? this.t('result_real') : this.t('result_fake');
         const statusIcon = isReal ? this.icon('shield', 32) : this.icon('warning', 32);
         const confidence = (result.confidence * 100).toFixed(1);
-        const description = isReal ? this.t('result_real_desc') : this.t('result_fake_desc');
 
         card.className = `result-card ${isReal ? 'real' : 'fake'} animate-fadeIn`;
         card.innerHTML = `
@@ -87,7 +76,7 @@ class ResultsDisplay {
                 ${status}
             </div>
             <div class="result-confidence">${confidence}%</div>
-            <p class="result-description">${description}</p>
+            <p class="result-description result-warning">${this.t('result_warning')}</p>
         `;
     }
 
@@ -135,61 +124,25 @@ class ResultsDisplay {
     // ═══════════════════════════════════════════════════════════════════
 
     /**
-     * Generates translated key points based on the structured data from the API,
-     * instead of displaying the raw English strings from the backend.
+     * Key points limited to what the system actually produces:
+     * the Grad-CAM attention map and the regions it highlights.
      */
-    getTranslatedKeyPoints(isFake, explainability) {
+    getTranslatedKeyPoints(explainability) {
         const stats = explainability?.attention_stats || {};
         const regions = explainability?.suspicious_regions || [];
         const keyPoints = [];
 
-        if (isFake) {
+        if (explainability?.heatmap_overlay_base64) {
+            keyPoints.push(this.t('kp_attention_map'));
             if (stats.high_attention_ratio > 0.3) {
-                keyPoints.push(this.t('kp_fake_extensive_anomalies'));
+                keyPoints.push(this.t('kp_attention_wide'));
             }
-            if (regions.length > 2) {
-                keyPoints.push(`${regions.length} ${this.t('kp_fake_suspicious_regions')}`);
-            }
-            if (stats.max_activation > 0.9) {
-                keyPoints.push(this.t('kp_fake_high_artifacts'));
-            }
-            if (keyPoints.length === 0) {
-                keyPoints.push(this.t('kp_fake_subtle_patterns'));
-            }
-        } else {
-            if (stats.mean_activation < 0.3) {
-                keyPoints.push(this.t('kp_real_no_anomalies'));
-            }
-            if (stats.std_activation < 0.2) {
-                keyPoints.push(this.t('kp_real_consistent_texture'));
-            }
-            if (keyPoints.length === 0) {
-                keyPoints.push(this.t('kp_real_authentic'));
-            }
+        }
+        if (regions.length > 0) {
+            keyPoints.push(`${this.t('kp_regions_count')} ${regions.length}`);
         }
 
         return keyPoints;
-    }
-
-    /**
-     * Returns translated technical details.
-     */
-    getTranslatedTechnicalDetails(isFake) {
-        if (isFake) {
-            return [
-                this.t('td_fake_gan'),
-                this.t('td_fake_boundaries'),
-                this.t('td_fake_texture'),
-                this.t('td_fake_symmetry')
-            ];
-        } else {
-            return [
-                this.t('td_real_texture'),
-                this.t('td_real_lighting'),
-                this.t('td_real_resolution'),
-                this.t('td_real_proportions')
-            ];
-        }
     }
 
     // ═══════════════════════════════════════════════════════════════════
@@ -355,28 +308,23 @@ class ResultsDisplay {
         }
 
         // Key findings — TRANSLATED (not from backend)
-        const keyPoints = this.getTranslatedKeyPoints(isFake, explainability);
-        const technicalDetails = this.getTranslatedTechnicalDetails(isFake);
+        const keyPoints = this.getTranslatedKeyPoints(explainability);
 
-        html += `
-            <div class="explain-card">
-                <h4>${this.icon('sparkles', 20)} ${this.t('explain_findings')}</h4>
-                <div class="key-points-list">
-                    ${keyPoints.map(point => `
-                        <div class="key-point">
-                            <span class="key-point-icon">${isReal ? this.icon('check', 16) : this.icon('warning', 16)}</span>
-                            <span class="key-point-text">${point}</span>
-                        </div>
-                    `).join('')}
+        if (keyPoints.length > 0) {
+            html += `
+                <div class="explain-card">
+                    <h4>${this.icon('sparkles', 20)} ${this.t('explain_findings')}</h4>
+                    <div class="key-points-list">
+                        ${keyPoints.map(point => `
+                            <div class="key-point">
+                                <span class="key-point-icon">${this.icon('info', 16)}</span>
+                                <span class="key-point-text">${point}</span>
+                            </div>
+                        `).join('')}
+                    </div>
                 </div>
-            </div>
-            <div class="explain-card">
-                <h4>${this.icon('scan', 20)} ${this.t('explain_technical')}</h4>
-                <div class="tech-details-list">
-                    ${technicalDetails.map(detail => `<div class="tech-detail">${detail}</div>`).join('')}
-                </div>
-            </div>
-        `;
+            `;
+        }
 
         html += '</div>';
 
@@ -484,23 +432,6 @@ class ResultsDisplay {
             <div class="recommendation-section">
                 <h4>${this.icon('info', 20)} ${this.t('explain_recommendation')}</h4>
                 <p class="recommendation-text">${recommendation}</p>
-            </div>
-        `;
-    }
-
-    generateModelMetricsHTML(metrics) {
-        if (!metrics) return '';
-        return `
-            <div class="model-metrics-section">
-                <div class="metrics-header"><h3>${this.icon('brain', 22)} ${this.t('model_title')}</h3></div>
-                <div class="metrics-grid">
-                    <div class="metric-item"><div class="metric-value">${metrics.accuracy || '98.05%'}</div><div class="metric-label">${this.t('metric_accuracy')}</div></div>
-                    <div class="metric-item"><div class="metric-value">${metrics.precision || '98.21%'}</div><div class="metric-label">${this.t('metric_precision')}</div></div>
-                    <div class="metric-item"><div class="metric-value">${metrics.recall || '98.84%'}</div><div class="metric-label">${this.t('metric_recall')}</div></div>
-                    <div class="metric-item"><div class="metric-value">${metrics.f1_score || '98.52%'}</div><div class="metric-label">${this.t('metric_f1')}</div></div>
-                    <div class="metric-item"><div class="metric-value">${metrics.auc_roc || '0.9928'}</div><div class="metric-label">${this.t('metric_auc')}</div></div>
-                    <div class="metric-item"><div class="metric-value">${metrics.training_samples || '28k+'}</div><div class="metric-label">${this.t('model_training')}</div></div>
-                </div>
             </div>
         `;
     }
