@@ -243,7 +243,7 @@ class EnhancedVideoAnalyzer:
                         'timestamp_seconds': frame_info['timestamp_seconds'],
                         'timestamp_formatted': frame_info['timestamp_formatted'],
                         'face_detected': False,
-                        'error': str(e)
+                        'error': 'Frame analysis failed.'
                     })
             
             # Calculer les statistiques
@@ -335,7 +335,7 @@ class EnhancedVideoAnalyzer:
             logger.error(f"media=video error_type={type(e).__name__}")
             return {
                 'success': False,
-                'error': str(e),
+                'error': 'Video analysis failed.',
                 'video_path': str(video_path),
                 'processing_time_seconds': float(time.time() - start_time)
             }

@@ -173,7 +173,7 @@ class DeepfakeDetectorV3Enhanced:
                     result['explainability'] = gradcam_result
                 except Exception as e:
                     logger.warning(f"Grad-CAM generation failed: {type(e).__name__}")
-                    result['explainability'] = {'error': str(e)}
+                    result['explainability'] = {'error': 'Grad-CAM generation failed.'}
             
             return result
             

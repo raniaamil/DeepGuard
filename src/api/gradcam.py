@@ -211,7 +211,7 @@ class ExplainabilityAnalyzer:
         except Exception as e:
             logger.error(f"Explainability analysis error: {type(e).__name__}")
             return {
-                'error': str(e),
+                'error': 'Explainability analysis failed.',
                 'gradcam': None,
                 'confidence_interpretation': self._interpret_confidence(
                     prediction_result.get('confidence', 0.5)
