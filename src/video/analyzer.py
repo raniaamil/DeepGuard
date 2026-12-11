@@ -43,7 +43,11 @@ class EnhancedVideoAnalyzer:
             min_face_size=40,
             thresholds=[0.6, 0.7, 0.7],
             factor=0.709,
-            post_process=True,
+            # post_process=False : MTCNN renvoie alors le visage en valeurs 0-255.
+            # Avec True, il renvoie des valeurs d'environ -1 à 1 (standardisation
+            # pour la reconnaissance faciale), que la conversion en image 8 bits
+            # ci-dessous déformait. Le prétraitement du classifieur reste inchangé.
+            post_process=False,
             keep_all=False,
             device=self.device
         )
@@ -181,7 +185,9 @@ class EnhancedVideoAnalyzer:
                     if face_tensor is not None:
                         # Convertir le visage détecté
                         face_array = face_tensor.permute(1, 2, 0).cpu().numpy()
-                        face_array = (face_array * 255).astype(np.uint8)
+                        # Valeurs déjà en 0-255 (post_process=False) : simple
+                        # limitation à l'intervalle puis conversion en 8 bits.
+                        face_array = np.clip(face_array, 0, 255).astype(np.uint8)
                         face_pil = Image.fromarray(face_array)
                         
                         # Prédiction
