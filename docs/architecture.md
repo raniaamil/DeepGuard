@@ -62,7 +62,7 @@ Input Image (224×224×3)
 - Hébergé sur Hugging Face : `raniaamil/deepguard-convnext`
 - Fichier : `best_convnext_deepguard_v3.pth`
 - Contient : `model_state_dict` (checkpoint PyTorch)
-- Taille : ~350 MB
+- Taille : environ 1,06 Go
 
 ---
 
