@@ -165,7 +165,6 @@ class EnhancedVideoAnalyzer:
                 return {
                     'success': False,
                     'error': 'No frames extracted',
-                    'video_path': video_path,
                     'video_metadata': video_metadata
                 }
             
@@ -253,7 +252,6 @@ class EnhancedVideoAnalyzer:
                 return {
                     'success': False,
                     'error': 'No faces detected in video',
-                    'video_path': video_path,
                     'video_metadata': video_metadata,
                     'frames_analyzed': len(frames_data),
                     'faces_detected': 0
@@ -286,7 +284,6 @@ class EnhancedVideoAnalyzer:
             # Construire le résultat final
             result = {
                 'success': True,
-                'video_path': video_path,
                 
                 # Résultat principal
                 'is_deepfake': bool(is_deepfake),
@@ -336,7 +333,6 @@ class EnhancedVideoAnalyzer:
             return {
                 'success': False,
                 'error': 'Video analysis failed.',
-                'video_path': str(video_path),
                 'processing_time_seconds': float(time.time() - start_time)
             }
 
