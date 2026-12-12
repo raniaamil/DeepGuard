@@ -48,6 +48,11 @@ from src.video.analyzer import create_enhanced_video_analyzer
 import httpx
 
 
+# Révision figée pour savoir quelle version des poids est chargée.
+# À mettre à jour volontairement après un réentraînement.
+MODEL_REVISION = "813933a3f7ea2114e998aa63a837595c97aedbb2"
+
+
 # Journaux : seuls le type de média, la taille et le statut sont écrits,
 # jamais de nom de fichier ni d'URL. Le journal d'accès d'uvicorn (adresse IP,
 # route) est coupé ; httpx et httpcore, qui écrivent l'URL ou l'hôte aux
@@ -179,6 +184,7 @@ async def startup_event():
     model_path = hf_hub_download(
         repo_id="raniaamil/deepguard-convnext",
         filename="best_convnext_deepguard_v3.pth",
+        revision=MODEL_REVISION,
         token=token
     )
 
