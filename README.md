@@ -96,7 +96,7 @@ DeepGuard/
 ### Prérequis
 
 - Python 3.11
-- Les poids du modèle ConvNeXt-Base (environ 1,06 Go) sont dans un dépôt Hugging Face privé : un jeton autorisé (`HF_TOKEN`) est nécessaire pour les télécharger
+- Les poids du modèle ConvNeXt-Base (fichier de poids seuls, environ 352 Mo, chargé avec `weights_only=True` à une révision figée) sont dans un dépôt Hugging Face privé : un jeton autorisé (`HF_TOKEN`) est nécessaire pour les télécharger
 
 ### Backend (API)
 

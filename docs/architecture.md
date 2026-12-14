@@ -60,9 +60,10 @@ Input Image (224×224×3)
 ### Fichier modèle
 
 - Hébergé sur Hugging Face : `raniaamil/deepguard-convnext`
-- Fichier : `best_convnext_deepguard_v3.pth`
-- Contient : `model_state_dict` (checkpoint PyTorch)
-- Taille : environ 1,06 Go
+- Fichier : `poids-propres/best_convnext_deepguard_v3_statedict.pth`
+- Contient : uniquement `model_state_dict` (poids seuls, sans état d'optimiseur)
+- Taille : environ 352 Mo (0,35 Go)
+- Chargement : `torch.load(weights_only=True)`, à une révision figée du dépôt de poids privé (constante `MODEL_REVISION` de `src/api/main.py`)
 
 ---
 
