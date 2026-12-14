@@ -37,4 +37,32 @@ def test_revision_transmise_a_hf_hub_download(tmp_path, monkeypatch):
 
     assert appels["revision"] == main.MODEL_REVISION
     assert appels["repo_id"] == "raniaamil/deepguard-convnext"
-    assert appels["filename"] == "best_convnext_deepguard_v3.pth"
+    assert appels["filename"] == "poids-propres/best_convnext_deepguard_v3_statedict.pth"
+
+
+def test_chargement_des_poids_en_weights_only(tmp_path, monkeypatch):
+    """Les poids sont lus avec torch.load(weights_only=True)."""
+    import torch
+    from src.api import inference_v3
+
+    appels = {}
+
+    def faux_load(path, **kwargs):
+        appels.update(kwargs)
+        return {"model_state_dict": {}}
+
+    class ModeleFactice(torch.nn.Module):
+        def __init__(self, *args, **kwargs):
+            super().__init__()
+
+        def load_state_dict(self, state_dict, *args, **kwargs):
+            return None
+
+    monkeypatch.setattr(inference_v3.torch, "load", faux_load)
+    monkeypatch.setattr(inference_v3, "ConvNeXtDeepfakeDetector", ModeleFactice)
+
+    detecteur = object.__new__(inference_v3.DeepfakeDetectorV3Enhanced)
+    detecteur.device = torch.device("cpu")
+    detecteur._load_model(str(tmp_path / "poids.pth"))
+
+    assert appels.get("weights_only") is True

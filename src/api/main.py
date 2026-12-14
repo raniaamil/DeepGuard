@@ -50,7 +50,7 @@ import httpx
 
 # Révision figée pour savoir quelle version des poids est chargée.
 # À mettre à jour volontairement après un réentraînement.
-MODEL_REVISION = "813933a3f7ea2114e998aa63a837595c97aedbb2"
+MODEL_REVISION = "2a311723666d8cee3731b41b4120ceb17c63d01f"
 
 
 # Journaux : seuls le type de média, la taille et le statut sont écrits,
@@ -183,7 +183,7 @@ async def startup_event():
 
     model_path = hf_hub_download(
         repo_id="raniaamil/deepguard-convnext",
-        filename="best_convnext_deepguard_v3.pth",
+        filename="poids-propres/best_convnext_deepguard_v3_statedict.pth",
         revision=MODEL_REVISION,
         token=token
     )
