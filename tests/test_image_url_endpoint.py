@@ -93,7 +93,10 @@ def client():
     with patch("huggingface_hub.hf_hub_download"):
         import src.api.main as main
 
-        with patch.object(main, "get_predictor"):
+        # L'analyse d'image est suspendue en production (E28) : on la réactive
+        # ici pour continuer à tester la logique de la route elle-même.
+        with patch.object(main, "get_predictor"), \
+                patch.object(main, "IMAGE_ANALYSIS_ENABLED", True):
             yield TestClient(main.app, raise_server_exceptions=False)
 
 

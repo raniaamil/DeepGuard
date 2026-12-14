@@ -23,6 +23,8 @@ pinned: false
 
 DeepGuard est une application complète de détection de deepfakes combinant un modèle ConvNeXt-Base entraîné sur 28 000+ images avec une API FastAPI et une interface web moderne. La carte d'attention Grad-CAM montre les zones qui ont le plus pesé dans la décision du modèle.
 
+> **Analyse d'image suspendue depuis le 15/12/2026** : le modèle a été entraîné sur des visages découpés, alors que l'analyse d'image lui envoie l'image entière ; elle est coupée le temps d'étudier un recadrage automatique du visage (les routes d'image répondent 503). L'analyse vidéo reste disponible.
+
 ** Démo live :** [deepguard.netlify.app](https://deep-guard.netlify.app)
 
 ---

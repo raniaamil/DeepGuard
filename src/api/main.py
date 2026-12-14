@@ -68,6 +68,16 @@ MEDIA_ROUTES = {
     "/predict/video/url": "url-video",
 }
 
+# Analyse d'image suspendue le 15/12/2026 : E28, le modèle est entraîné sur des
+# visages découpés, voir le dossier de conformité. Tant que la valeur est False,
+# les routes d'analyse d'image répondent 503, avant toute lecture du fichier ou
+# de l'URL envoyés. La vidéo, /health, /info et /metrics ne changent pas.
+IMAGE_ANALYSIS_ENABLED = False
+
+# Routes qui analysent une image (fichier envoyé, puis URL). Le Grad-CAM n'a pas
+# de route propre : il est rendu par ces deux routes.
+IMAGE_ANALYSIS_ROUTES = ("/predict", "/predict/image/url")
+
 
 # Pydantic Models
 class URLPayload(BaseModel):
@@ -92,6 +102,26 @@ PREDICT_RATE_LIMIT = "10/minute"
 limiter = Limiter(key_func=get_remote_address)
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+@app.middleware("http")
+async def suspend_image_analysis(request: Request, call_next):
+    """Répond 503 aux routes d'image quand l'analyse d'image est suspendue.
+
+    Placé ici, avant l'ajout du CORS, ce garde est à l'intérieur de celui-ci : la
+    réponse 503 garde ses en-têtes CORS et le navigateur peut la lire. Il
+    s'exécute avant la route : rien n'est lu ni téléchargé.
+    """
+    if (
+        not IMAGE_ANALYSIS_ENABLED
+        and request.method == "POST"
+        and request.url.path in IMAGE_ANALYSIS_ROUTES
+    ):
+        return JSONResponse(
+            status_code=503,
+            content={"detail": "Image analysis is temporarily unavailable."},
+        )
+    return await call_next(request)
+
 
 # CORS
 # Origines autorisées explicitement : le frontend de production et les

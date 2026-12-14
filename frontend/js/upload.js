@@ -18,6 +18,14 @@ class UploadHandler {
         return window.i18n ? window.i18n.t(key) : key;
     }
 
+    // Analyse d'image suspendue (E28) : aucune image n'est chargée ni envoyée.
+    // À remettre à false avec IMAGE_ANALYSIS_ENABLED côté serveur.
+    static IMAGE_ANALYSIS_SUSPENDED = true;
+
+    notifyImageSuspended() {
+        this.showError(this.t('image_suspended'));
+    }
+
     init() {
         this.setupImageUpload();
         this.setupVideoUpload();
@@ -336,6 +344,10 @@ class UploadHandler {
     // ═══════════════════════════════════════════════════════════════════
 
     async handleImageFile(file) {
+        if (UploadHandler.IMAGE_ANALYSIS_SUSPENDED) {
+            this.notifyImageSuspended();
+            return;
+        }
         try {
             window.DeepGuardUtils.validateImageFile(file);
             this.currentImageFile = file;
@@ -401,6 +413,10 @@ class UploadHandler {
     }
 
     async handleImageUrl(url) {
+        if (UploadHandler.IMAGE_ANALYSIS_SUSPENDED) {
+            this.notifyImageSuspended();
+            return;
+        }
         try {
             if (!window.DeepGuardUtils.validateImageUrl(url)) {
                 throw new Error(this.t('error_invalid_url'));
@@ -564,6 +580,10 @@ class UploadHandler {
     // ═══════════════════════════════════════════════════════════════════
 
     async analyzeCurrentImage() {
+        if (UploadHandler.IMAGE_ANALYSIS_SUSPENDED) {
+            this.notifyImageSuspended();
+            return;
+        }
         if (!this.currentImageFile && !this.currentImageUrl) {
             this.showError(this.t('error_no_image'));
             return;

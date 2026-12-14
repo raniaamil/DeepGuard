@@ -74,7 +74,9 @@ class DeepGuardAPI {
 
             if (!response.ok) {
                 const errorData = await response.json().catch(() => ({}));
-                throw new Error(errorData.detail || `HTTP ${response.status}: ${response.statusText}`);
+                const httpError = new Error(errorData.detail || `HTTP ${response.status}: ${response.statusText}`);
+                httpError.status = response.status;
+                throw httpError;
             }
 
             return await response.json();
@@ -95,10 +97,25 @@ class DeepGuardAPI {
 
         const params = new URLSearchParams({ include_gradcam: includeGradcam });
 
-        return await this.apiCall(`/predict?${params}`, {
-            method: 'POST',
-            body: formData
-        });
+        try {
+            return await this.apiCall(`/predict?${params}`, {
+                method: 'POST',
+                body: formData
+            });
+        } catch (error) {
+            throw this.imageSuspendedError(error);
+        }
+    }
+
+    /**
+     * Analyse d'image suspendue (E28) : un 503 du serveur est présenté avec le
+     * message traduit du site, jamais comme une erreur technique.
+     */
+    imageSuspendedError(error) {
+        if (error && error.status === 503) {
+            return new Error(window.i18n ? window.i18n.t('image_suspended') : 'image_suspended');
+        }
+        return error;
     }
 
     /**
@@ -111,15 +128,19 @@ class DeepGuardAPI {
     async analyzeImageUrl(url, includeGradcam = true) {
         const params = new URLSearchParams({ include_gradcam: includeGradcam });
 
-        return await this.apiCall(`/predict/image/url?${params}`, {
-            method: 'POST',
-            headers: {
-                'Accept': 'application/json',
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ url }),
-            timeout: 120000
-        });
+        try {
+            return await this.apiCall(`/predict/image/url?${params}`, {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ url }),
+                timeout: 120000
+            });
+        } catch (error) {
+            throw this.imageSuspendedError(error);
+        }
     }
 
     /**

@@ -71,6 +71,7 @@ const translations = {
         app_subtitle: "Upload an image or video to look for possible signs of deepfake manipulation, with an attention map",
         tab_image: "Image Analysis",
         tab_video: "Video Analysis",
+        image_suspended: "Image analysis is temporarily suspended while a correction is made. Video analysis remains available.",
 
         // Upload Section
         upload_image_title: "Drop an image here or click to browse",
@@ -306,6 +307,7 @@ const translations = {
         app_subtitle: "Téléchargez une image ou vidéo pour rechercher des signes possibles de manipulation deepfake, avec une carte d'attention",
         tab_image: "Analyse d'Image",
         tab_video: "Analyse Vidéo",
+        image_suspended: "L'analyse d'image est temporairement suspendue pendant une correction. L'analyse vidéo reste disponible.",
 
         // Upload Section
         upload_image_title: "Déposez une image ici ou cliquez pour parcourir",
@@ -541,6 +543,7 @@ const translations = {
         app_subtitle: "Sube una imagen o video para buscar posibles indicios de manipulación deepfake, con un mapa de atención",
         tab_image: "Análisis de Imagen",
         tab_video: "Análisis de Video",
+        image_suspended: "El análisis de imágenes está suspendido temporalmente mientras se realiza una corrección. El análisis de video sigue disponible.",
 
         // Upload Section
         upload_image_title: "Arrastra una imagen aquí o haz clic para explorar",

@@ -187,9 +187,13 @@
 
         <!-- IMAGE TAB -->
         <div class="tab-content active" id="image-tab">
+            <!-- Analyse d'image suspendue (E28) : mode visible mais désactivé -->
+            <div class="image-suspended-notice" id="imageSuspendedNotice" role="status">
+                <span data-i18n="image_suspended">Image analysis is temporarily suspended while a correction is made. Video analysis remains available.</span>
+            </div>
             <!-- Upload Section -->
             <div class="upload-section">
-                <div class="upload-area" id="imageUploadArea">
+                <div class="upload-area upload-disabled" id="imageUploadArea" aria-disabled="true">
                     <div class="upload-content">
                         <div class="upload-icon">
                             <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -200,15 +204,15 @@
                         </div>
                         <h3 data-i18n="upload_image_title">Drop an image here or click to browse</h3>
                         <p data-i18n="upload_image_formats">Supported: JPG, PNG, WebP, BMP • Max 10MB</p>
-                        <input type="file" id="imageInput" accept="image/*" style="display: none;">
-                        <button class="btn-primary" onclick="document.getElementById('imageInput').click()" data-i18n="upload_btn_image">Choose Image</button>
+                        <input type="file" id="imageInput" accept="image/*" style="display: none;" disabled>
+                        <button class="btn-primary" disabled onclick="document.getElementById('imageInput').click()" data-i18n="upload_btn_image">Choose Image</button>
                     </div>
                 </div>
                 <div class="url-upload-section">
                     <div class="url-divider"><span data-i18n="upload_or">OR</span></div>
                     <div class="url-input-container">
-                        <input type="url" id="imageUrlInput" data-i18n-placeholder="upload_url_image" placeholder="Paste image URL here..." class="url-input">
-                        <button class="btn-secondary btn-small" id="loadImageUrl" data-i18n="upload_load_url">Load URL</button>
+                        <input type="url" id="imageUrlInput" data-i18n-placeholder="upload_url_image" placeholder="Paste image URL here..." class="url-input" disabled>
+                        <button class="btn-secondary btn-small" id="loadImageUrl" disabled data-i18n="upload_load_url">Load URL</button>
                     </div>
                 </div>
             </div>
