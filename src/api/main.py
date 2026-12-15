@@ -281,11 +281,11 @@ async def model_info():
             "input_size": "224x224",
             "training_data": {
                 "datasets": [
-                    "FaceForensics++ (Deepfakes, Face2Face, FaceSwap, NeuralTextures et Deep Fake Detection Dataset)",
+                    "FaceForensics++ (vidéos originales YouTube et quatre méthodes : Deepfakes, Face2Face, FaceSwap, NeuralTextures)",
                     "Celeb-DF v2"
                 ],
-                "total_images": "28,000+",
-                "methods": ["Deepfakes", "Face2Face", "FaceSwap", "NeuralTextures", "Deep Fake Detection Dataset", "Celeb-DF"]
+                "total_images": "28,772 face crops",
+                "methods": ["Deepfakes", "Face2Face", "FaceSwap", "NeuralTextures", "Celeb-DF"]
             }
         },
         "capabilities": {
