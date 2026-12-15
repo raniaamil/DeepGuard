@@ -18,6 +18,27 @@ from facenet_pytorch import MTCNN
 logger = logging.getLogger(__name__)
 
 
+def training_face_to_uint8(face_tensor: torch.Tensor) -> np.ndarray:
+    """Convertit le visage MTCNN (tenseur C x H x W) en tableau uint8 H x W x 3 (RGB).
+
+    Reproduit volontairement la conversion de la préparation des données
+    d'entraînement (visages enregistrés avec MTCNN post_process=True puis
+    ToPILImage). Ne pas la corriger sans réentraîner le modèle : les couleurs
+    déformées sont celles que le modèle a apprises. Voir le dossier de
+    conformité, écarts E01 et E28.
+
+    Opération : multiplication par 255 en float32, troncature vers zéro, puis
+    réduction modulo 256 (les valeurs négatives s'enroulent : -1 donne 255).
+    Elle est écrite explicitement, sans transtypage direct d'un nombre négatif
+    en uint8 (comportement non défini en C), pour rester identique d'une
+    machine à l'autre. Aucune compression JPEG.
+    """
+    scaled = face_tensor.detach().cpu().to(torch.float32).mul(255)
+    # trunc : vers zéro ; int32 puis masque 0xFF : modulo 256 (complément à deux)
+    wrapped = torch.trunc(scaled).to(torch.int32).bitwise_and(0xFF).to(torch.uint8)
+    return wrapped.permute(1, 2, 0).contiguous().numpy()
+
+
 class EnhancedVideoAnalyzer:
     """
     Analyseur vidéo enrichi avec:
@@ -43,11 +64,10 @@ class EnhancedVideoAnalyzer:
             min_face_size=40,
             thresholds=[0.6, 0.7, 0.7],
             factor=0.709,
-            # post_process=False : MTCNN renvoie alors le visage en valeurs 0-255.
-            # Avec True, il renvoie des valeurs d'environ -1 à 1 (standardisation
-            # pour la reconnaissance faciale), que la conversion en image 8 bits
-            # ci-dessous déformait. Le prétraitement du classifieur reste inchangé.
-            post_process=False,
+            # post_process=True comme à l'entraînement : MTCNN renvoie le visage
+            # standardisé (valeurs d'environ -1 à 1), converti ensuite par
+            # training_face_to_uint8. Voir cette fonction avant de modifier.
+            post_process=True,
             keep_all=False,
             device=self.device
         )
@@ -183,10 +203,7 @@ class EnhancedVideoAnalyzer:
                     
                     if face_tensor is not None:
                         # Convertir le visage détecté
-                        face_array = face_tensor.permute(1, 2, 0).cpu().numpy()
-                        # Valeurs déjà en 0-255 (post_process=False) : simple
-                        # limitation à l'intervalle puis conversion en 8 bits.
-                        face_array = np.clip(face_array, 0, 255).astype(np.uint8)
+                        face_array = training_face_to_uint8(face_tensor)
                         face_pil = Image.fromarray(face_array)
                         
                         # Prédiction
