@@ -1583,20 +1583,24 @@ body::before {
     transition: opacity 0.3s ease;
 }
 
-/* Analyse d'image suspendue (E28) : mode visible mais désactivé */
-.image-suspended-notice {
-    margin: 0 0 1.5rem;
-    padding: 1rem 1.25rem;
-    border: 1px solid rgba(239, 68, 68, 0.4);
-    border-radius: 12px;
-    background: rgba(239, 68, 68, 0.1);
-    color: var(--text-primary);
-    text-align: center;
+/* Analyse d'image (E28) : cadre du visage analysé sur l'aperçu, placé par
+   results.js à l'échelle de l'image affichée */
+.preview-image-wrap {
+    position: relative;
 }
 
-.upload-area.upload-disabled,
-.upload-area.upload-disabled + .url-upload-section {
-    opacity: 0.45;
+.analysed-face-box {
+    position: absolute;
+    border: 2px solid var(--violet-light);
+    border-radius: 4px;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6);
     pointer-events: none;
-    cursor: not-allowed;
+}
+
+.analysed-face-note,
+.result-limit,
+.gradcam-scope {
+    margin-top: 0.75rem;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
 }

@@ -4,8 +4,9 @@ Avec timeline des scores par frame et frames suspectes
 """
 
 import cv2
+import math
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageOps
 import torch
 from pathlib import Path
 import logging
@@ -500,3 +501,74 @@ class EnhancedVideoAnalyzer:
 def create_enhanced_video_analyzer(predictor, device='cpu') -> EnhancedVideoAnalyzer:
     """Factory function pour créer l'analyseur vidéo enrichi"""
     return EnhancedVideoAnalyzer(predictor, device)
+
+
+# ═══════════════════════════════════════════════════════════════════
+# ANALYSE D'IMAGE : recadrage du visage comme pour la vidéo (E28)
+# ═══════════════════════════════════════════════════════════════════
+
+def prepare_image_for_face_detection(image: Image.Image) -> Image.Image:
+    """Redresse l'image selon sa balise EXIF puis la convertit en RGB.
+
+    À faire AVANT la détection : MTCNN échoue sur une image à 4 canaux (RGBA)
+    ou à 1 canal (niveaux de gris), et le navigateur affiche l'image redressée,
+    donc les coordonnées du visage renvoyées doivent l'être aussi.
+    La transparence est posée sur un fond blanc : convert('RGB') seul garderait
+    la couleur stockée sous les pixels transparents, invisible pour l'utilisateur.
+    """
+    image = ImageOps.exif_transpose(image)
+    has_alpha = image.mode in ('RGBA', 'LA', 'PA') or (
+        image.mode == 'P' and 'transparency' in image.info
+    )
+    if has_alpha:
+        rgba = image.convert('RGBA')
+        background = Image.new('RGB', rgba.size, (255, 255, 255))
+        background.paste(rgba, mask=rgba.getchannel('A'))
+        return background
+    if image.mode != 'RGB':
+        return image.convert('RGB')
+    return image
+
+
+def extract_largest_face(face_detector: MTCNN, image: Image.Image) -> Dict:
+    """Détecte les visages et découpe le plus grand, comme pour une trame vidéo.
+
+    `face_detector` est le MTCNN de EnhancedVideoAnalyzer (mêmes réglages).
+    Les étapes sont celles de MTCNN.forward (detect, select_boxes, extract),
+    appelées une par une pour connaître aussi le nombre de visages et la boîte
+    retenue sans lancer la détection deux fois. Le visage découpé est donc le
+    même que celui de `face_detector(image)` (vérifié par les tests), puis il
+    passe par training_face_to_uint8, comme en vidéo.
+
+    Args:
+        face_detector: MTCNN avec keep_all=False et sélection du plus grand visage
+        image: image PIL RGB, déjà redressée (prepare_image_for_face_detection)
+
+    Returns:
+        dict avec faces_detected (int), face (image PIL 224x224 ou None) et
+        box ([x1, y1, x2, y2] en pixels entiers de `image`, ou None) : la boîte
+        de détection du visage retenu, bornée à l'image. Le découpage envoyé au
+        modèle ajoute autour la marge de MTCNN (margin=20).
+    """
+    if face_detector.keep_all or face_detector.selection_method != 'largest':
+        raise ValueError("The face detector must keep only the largest face.")
+
+    boxes, probs, points = face_detector.detect(image, landmarks=True)
+    if boxes is None or len(boxes) == 0:
+        return {'faces_detected': 0, 'face': None, 'box': None}
+
+    selected_boxes, _, _ = face_detector.select_boxes(
+        boxes, probs, points, image, method=face_detector.selection_method
+    )
+    face_tensor = face_detector.extract(image, selected_boxes, None)
+    face = Image.fromarray(training_face_to_uint8(face_tensor))
+
+    x1, y1, x2, y2 = (float(v) for v in selected_boxes[0])
+    width, height = image.size
+    box = [
+        max(0, math.floor(x1)),
+        max(0, math.floor(y1)),
+        min(width, math.ceil(x2)),
+        min(height, math.ceil(y2)),
+    ]
+    return {'faces_detected': int(len(boxes)), 'face': face, 'box': box}

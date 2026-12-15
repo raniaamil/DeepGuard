@@ -72,7 +72,6 @@ const translations = {
         app_subtitle: "Upload an image or video to look for possible signs of deepfake manipulation, with an attention map",
         tab_image: "Image Analysis",
         tab_video: "Video Analysis",
-        image_suspended: "Image analysis is temporarily suspended while a correction is made. Video analysis remains available.",
 
         // Upload Section
         upload_image_title: "Drop an image here or click to browse",
@@ -99,11 +98,16 @@ const translations = {
         result_real: "The model did not detect signs of manipulation",
         result_fake: "The model detected possible signs of manipulation",
         result_warning: "The model can be wrong. This result is not enough to establish the authenticity of the media.",
+        result_image_limit: "Reliability not evaluated on photos independent of the training data.",
+        result_no_face: "No face detected: DeepGuard does not give a verdict.",
+        result_faces_multiple: "Face analysed: the largest of {n} detected faces. The others were not analysed.",
+        result_face_box_label: "Analysed face",
 
         // Explainability
         explain_confidence: "Confidence Level",
         explain_probability: "Probability Distribution",
         explain_heatmap: "Attention Heatmap (Grad-CAM)",
+        explain_heatmap_face: "This heatmap covers only the analysed face.",
         explain_regions: "Highlighted Regions",
         explain_findings: "Key Findings",
         explain_recommendation: "Recommendation",
@@ -309,7 +313,6 @@ const translations = {
         app_subtitle: "Téléchargez une image ou vidéo pour rechercher des signes possibles de manipulation deepfake, avec une carte d'attention",
         tab_image: "Analyse d'Image",
         tab_video: "Analyse Vidéo",
-        image_suspended: "L'analyse d'image est temporairement suspendue pendant une correction. L'analyse vidéo reste disponible.",
 
         // Upload Section
         upload_image_title: "Déposez une image ici ou cliquez pour parcourir",
@@ -336,11 +339,16 @@ const translations = {
         result_real: "Le modèle n'a pas détecté de signe de manipulation",
         result_fake: "Le modèle a détecté des signes possibles de manipulation",
         result_warning: "Le modèle peut se tromper. Ce résultat ne suffit pas à établir l'authenticité du média.",
+        result_image_limit: "Fiabilité non évaluée sur des photos indépendantes des données d'entraînement.",
+        result_no_face: "Aucun visage détecté : DeepGuard ne rend pas de verdict.",
+        result_faces_multiple: "Visage analysé : le plus grand parmi {n} visages détectés. Les autres n'ont pas été analysés.",
+        result_face_box_label: "Visage analysé",
 
         // Explainability
         explain_confidence: "Niveau de Confiance",
         explain_probability: "Distribution des Probabilités",
         explain_heatmap: "Carte de Chaleur (Grad-CAM)",
+        explain_heatmap_face: "Cette carte de chaleur concerne uniquement le visage analysé.",
         explain_regions: "Régions mises en avant",
         explain_findings: "Points Clés",
         explain_recommendation: "Recommandation",
@@ -546,7 +554,6 @@ const translations = {
         app_subtitle: "Sube una imagen o video para buscar posibles indicios de manipulación deepfake, con un mapa de atención",
         tab_image: "Análisis de Imagen",
         tab_video: "Análisis de Video",
-        image_suspended: "El análisis de imágenes está suspendido temporalmente mientras se realiza una corrección. El análisis de video sigue disponible.",
 
         // Upload Section
         upload_image_title: "Arrastra una imagen aquí o haz clic para explorar",
@@ -573,11 +580,16 @@ const translations = {
         result_real: "El modelo no ha detectado indicios de manipulación",
         result_fake: "El modelo ha detectado posibles indicios de manipulación",
         result_warning: "El modelo puede equivocarse. Este resultado no basta para establecer la autenticidad del medio.",
+        result_image_limit: "Fiabilidad no evaluada en fotos independientes de los datos de entrenamiento.",
+        result_no_face: "No se detectó ningún rostro: DeepGuard no emite un veredicto.",
+        result_faces_multiple: "Rostro analizado: el más grande de {n} rostros detectados. Los demás no se analizaron.",
+        result_face_box_label: "Rostro analizado",
 
         // Explainability
         explain_confidence: "Nivel de Confianza",
         explain_probability: "Distribución de Probabilidades",
         explain_heatmap: "Mapa de Calor (Grad-CAM)",
+        explain_heatmap_face: "Este mapa de calor se refiere solo al rostro analizado.",
         explain_regions: "Regiones destacadas",
         explain_findings: "Hallazgos Clave",
         explain_recommendation: "Recomendación",

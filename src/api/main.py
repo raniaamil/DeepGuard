@@ -43,7 +43,11 @@ from .url_guard import (
 from .logger import logger
 
 # Import enhanced video module
-from src.video.analyzer import create_enhanced_video_analyzer
+from src.video.analyzer import (
+    create_enhanced_video_analyzer,
+    extract_largest_face,
+    prepare_image_for_face_detection,
+)
 
 import httpx
 
@@ -68,11 +72,13 @@ MEDIA_ROUTES = {
     "/predict/video/url": "url-video",
 }
 
-# Analyse d'image suspendue le 15/12/2026 : E28, le modèle est entraîné sur des
-# visages découpés, voir le dossier de conformité. Tant que la valeur est False,
-# les routes d'analyse d'image répondent 503, avant toute lecture du fichier ou
-# de l'URL envoyés. La vidéo, /health, /info et /metrics ne changent pas.
-IMAGE_ANALYSIS_ENABLED = False
+# Analyse d'image suspendue le 15/12/2026 (E28 : le modèle est entraîné sur des
+# visages découpés), réactivée avec le recadrage du visage : l'image passe par
+# le même MTCNN que la vidéo et seul le plus grand visage est analysé (voir
+# _analyze_image). Interrupteur de retour arrière : à False, les routes
+# d'analyse d'image répondent 503, avant toute lecture du fichier ou de l'URL
+# envoyés. La vidéo, /health, /info et /metrics ne dépendent pas de cette valeur.
+IMAGE_ANALYSIS_ENABLED = True
 
 # Routes qui analysent une image (fichier envoyé, puis URL). Le Grad-CAM n'a pas
 # de route propre : il est rendu par ces deux routes.
@@ -317,6 +323,49 @@ async def get_metrics():
 # IMAGE PREDICTION ENDPOINT
 # ═══════════════════════════════════════════════════════════════════
 
+# Règle de choix quand plusieurs visages sont détectés : la même qu'en vidéo
+# (MTCNN keep_all=False, plus grand visage).
+FACE_SELECTION_RULE = "largest_face"
+
+
+def _get_face_detector(predictor):
+    """MTCNN de l'analyseur vidéo : mêmes réglages, créé comme pour la vidéo."""
+    return create_enhanced_video_analyzer(predictor, device='cpu').face_detector
+
+
+def _analyze_image(image: Image.Image, include_gradcam: bool) -> dict:
+    """Analyse une image comme une trame vidéo : seul le plus grand visage est jugé.
+
+    1. Rotation EXIF puis RGB, avant toute détection.
+    2. MTCNN de la vidéo ; aucun visage : abstention (status "no_face"), sans
+       verdict, sans score, sans Grad-CAM.
+    3. Sinon, le plus grand visage est découpé sur l'image pleine résolution et
+       converti comme à l'entraînement, puis envoyé au modèle ; le Grad-CAM
+       porte donc sur ce visage. Les autres visages ne sont ni analysés ni
+       renvoyés.
+    image_size et analysed_face_box sont en pixels de l'image redressée.
+    """
+    rgb_image = prepare_image_for_face_detection(image)
+    predictor = get_predictor()
+    face_detector = _get_face_detector(predictor)
+
+    start_time = time.time()
+    extraction = extract_largest_face(face_detector, rgb_image)
+
+    if extraction['faces_detected'] == 0:
+        result = {'status': 'no_face', 'faces_detected': 0}
+    else:
+        result = predictor.predict(extraction['face'], include_gradcam=include_gradcam)
+        result['status'] = 'ok'
+        result['faces_detected'] = extraction['faces_detected']
+        result['analysed_face_box'] = extraction['box']
+        result['selection_rule'] = FACE_SELECTION_RULE
+
+    result['processing_time_ms'] = round((time.time() - start_time) * 1000, 2)
+    result['image_size'] = list(rgb_image.size)
+    return result
+
+
 @app.post("/predict")
 @limiter.limit(PREDICT_RATE_LIMIT)
 async def predict_deepfake(
@@ -338,18 +387,14 @@ async def predict_deepfake(
         image = validate_image_content(contents)
         validate_image_dimensions(image)
 
-        predictor = get_predictor()
-        start_time = time.time()
-        result = predictor.predict(image, include_gradcam=include_gradcam)
-        processing_time = time.time() - start_time
+        result = _analyze_image(image, include_gradcam)
 
         # Enrichir le résultat
-        result['processing_time_ms'] = round(processing_time * 1000, 2)
         result['filename'] = file.filename
-        result['image_size'] = list(image.size)
         result['file_size_kb'] = round(len(contents) / 1024, 2)
 
-        stats.record_prediction(result['is_deepfake'], result['confidence'], 'image')
+        if result['status'] == 'ok':
+            stats.record_prediction(result['is_deepfake'], result['confidence'], 'image')
         return JSONResponse(content=result)
 
     except HTTPException as e:
@@ -465,15 +510,10 @@ async def predict_image_from_url(
         image = validate_image_content(contents)
         validate_image_dimensions(image)
 
-        predictor = get_predictor()
-        start_time = time.time()
-        result = predictor.predict(image, include_gradcam=include_gradcam)
-        processing_time = time.time() - start_time
+        result = _analyze_image(image, include_gradcam)
 
-        result['processing_time_ms'] = round(processing_time * 1000, 2)
         result['filename'] = Path(url.split('?')[0]).name or "image_from_url"
         result['source_url'] = url
-        result['image_size'] = list(image.size)
         result['file_size_kb'] = round(len(contents) / 1024, 2)
 
         # Image renvoyée en base64 : permet l'aperçu côté frontend sans
@@ -482,7 +522,8 @@ async def predict_image_from_url(
         result['image_base64'] = base64.b64encode(contents).decode('ascii')
         result['image_mime'] = mime
 
-        stats.record_prediction(result['is_deepfake'], result['confidence'], 'image')
+        if result['status'] == 'ok':
+            stats.record_prediction(result['is_deepfake'], result['confidence'], 'image')
         return JSONResponse(content=result)
 
     except HTTPException:

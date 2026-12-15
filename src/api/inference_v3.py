@@ -94,7 +94,7 @@ class DeepfakeDetectorV3Enhanced:
             raise
 
     def _create_transform(self):
-        """Transforms identiques à l'entraînement"""
+        """Redimensionnement 224 et normalisation : ceux de la validation et du test. À l'entraînement, les visages étaient d'abord recadrés et 7 augmentations aléatoires s'ajoutaient."""
         return A.Compose([
             A.Resize(224, 224),
             A.Normalize(

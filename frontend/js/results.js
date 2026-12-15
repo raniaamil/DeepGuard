@@ -22,15 +22,143 @@ class ResultsDisplay {
         console.log('Displaying image results:', result);
         this._lastImageResult = result;
 
-        this.displayMainResult('imageResultCard', result);
-        
         const explainSection = document.getElementById('imageExplainability');
+
+        // Aucun visage détecté : abstention, sans verdict, score ni carte.
+        if (result.status === 'no_face') {
+            this.displayNoFaceResult('imageResultCard');
+            this.clearAnalysedFace();
+            if (explainSection) {
+                explainSection.style.display = 'none';
+                explainSection.innerHTML = '';
+            }
+            this.animateResults();
+            return;
+        }
+
+        this.displayMainResult('imageResultCard', result);
+        this.appendImageLimit('imageResultCard');
+        this.showAnalysedFace(result);
+
         if (explainSection) {
             explainSection.style.display = 'block';
             explainSection.innerHTML = this.generateExplainabilityHTML(result);
         }
 
         this.animateResults();
+    }
+
+    displayNoFaceResult(cardId) {
+        const card = document.getElementById(cardId);
+        if (!card) return;
+
+        card.className = 'result-card animate-fadeIn';
+        card.innerHTML = `<p class="result-description">${this.t('result_no_face')}</p>`;
+    }
+
+    /** Limite de l'analyse d'image, affichée sous le résultat. */
+    appendImageLimit(cardId) {
+        const card = document.getElementById(cardId);
+        if (!card) return;
+
+        card.insertAdjacentHTML(
+            'beforeend',
+            `<p class="result-description result-limit">${this.t('result_image_limit')}</p>`
+        );
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // VISAGE ANALYSÉ (cadre sur l'aperçu)
+    // ═══════════════════════════════════════════════════════════════════
+
+    /**
+     * Encadre sur l'aperçu le visage analysé (analysed_face_box, en pixels de
+     * l'image redressée, comme image_size). Plusieurs visages : une phrase
+     * indique que seul le plus grand a été analysé. Un seul : le cadre seul.
+     */
+    showAnalysedFace(result) {
+        const img = document.getElementById('previewImage');
+        const box = document.getElementById('analysedFaceBox');
+        const note = document.getElementById('analysedFaceNote');
+        const faceBox = result.analysed_face_box;
+        const imageSize = result.image_size;
+
+        if (!img || !box || !Array.isArray(faceBox) || faceBox.length !== 4
+            || !Array.isArray(imageSize) || imageSize.length !== 2) {
+            this.clearAnalysedFace();
+            return;
+        }
+
+        const count = Number(result.faces_detected) || 0;
+        if (note) {
+            if (count > 1) {
+                note.textContent = this.t('result_faces_multiple').replace('{n}', String(count));
+                note.style.display = 'block';
+            } else {
+                note.textContent = '';
+                note.style.display = 'none';
+            }
+        }
+
+        box.setAttribute('role', 'img');
+        box.setAttribute('aria-label', this.t('result_face_box_label'));
+
+        const place = () => {
+            if (this._faceBoxPlacer !== place) return;
+            this.placeAnalysedFaceBox(img, box, faceBox, imageSize);
+        };
+        this._faceBoxPlacer = place;
+
+        if (img.complete && img.naturalWidth) {
+            place();
+        } else {
+            box.style.display = 'none';
+            img.addEventListener('load', place, { once: true });
+        }
+
+        if (!this._faceBoxResizeBound) {
+            window.addEventListener('resize', () => {
+                if (this._faceBoxPlacer) this._faceBoxPlacer();
+            });
+            this._faceBoxResizeBound = true;
+        }
+    }
+
+    /** Place le cadre en tenant compte de object-fit: contain de l'aperçu. */
+    placeAnalysedFaceBox(img, box, faceBox, imageSize) {
+        const [imageWidth, imageHeight] = imageSize;
+        const elementWidth = img.clientWidth;
+        const elementHeight = img.clientHeight;
+
+        if (!imageWidth || !imageHeight || !elementWidth || !elementHeight
+            || img.style.display === 'none') {
+            box.style.display = 'none';
+            return;
+        }
+
+        const scale = Math.min(elementWidth / imageWidth, elementHeight / imageHeight);
+        const offsetX = img.offsetLeft + (elementWidth - imageWidth * scale) / 2;
+        const offsetY = img.offsetTop + (elementHeight - imageHeight * scale) / 2;
+        const [x1, y1, x2, y2] = faceBox;
+
+        box.style.left = `${offsetX + x1 * scale}px`;
+        box.style.top = `${offsetY + y1 * scale}px`;
+        box.style.width = `${(x2 - x1) * scale}px`;
+        box.style.height = `${(y2 - y1) * scale}px`;
+        box.style.display = 'block';
+    }
+
+    clearAnalysedFace() {
+        this._faceBoxPlacer = null;
+
+        const box = document.getElementById('analysedFaceBox');
+        if (box) box.style.display = 'none';
+
+        const note = document.getElementById('analysedFaceNote');
+        if (note) {
+            note.textContent = '';
+            note.style.display = 'none';
+        }
     }
 
     displayVideoResults(result) {
@@ -275,6 +403,7 @@ class ResultsDisplay {
             html += `
                 <div class="explain-card">
                     <h4>${this.icon('flame', 20)} ${this.t('explain_heatmap')}</h4>
+                    <p class="gradcam-scope">${this.t('explain_heatmap_face')}</p>
                     <div class="gradcam-container">
                         <img class="gradcam-image" src="data:image/png;base64,${explainability.heatmap_overlay_base64}" alt="Grad-CAM">
                     </div>
