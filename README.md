@@ -170,6 +170,8 @@ docker run -p 7860:7860 -e HF_TOKEN=your_token deepguard-api
 
 Code sous licence MIT. Le modèle entraîné est proposé uniquement pour un usage non lucratif ; les droits de réutilisation des poids ne sont pas établis.
 
+DeepGuard ne doit pas être transformé en système d'IA à haut risque. En particulier, son utilisation pour évaluer la fiabilité d'une preuve dans une enquête ou des poursuites pénales, pour le compte d'une autorité répressive, est exclue.
+
 Voir le fichier [LICENSE](LICENSE) pour la licence du code.
 
 ---

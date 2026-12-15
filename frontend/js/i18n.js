@@ -27,6 +27,7 @@ const translations = {
         hero_demo_notice: "Sample display (made-up values)",
         usage_intended: "Intended use: DeepGuard is a free, non-profit verification tool for the general public. It helps spot possible signs of face manipulation in an image or video.",
         usage_forbidden: "Unauthorized uses: investigations (police, judicial or private), evidence before a court or an administration, any commercial or paid use.",
+        usage_high_risk: "DeepGuard must not be turned into a high-risk AI system. In particular, using it to evaluate the reliability of evidence in a criminal investigation or prosecution, for or on behalf of a law enforcement authority, is excluded.",
 
         // Features Section
         features_title: "Cutting-Edge Technology",
@@ -263,6 +264,7 @@ const translations = {
         hero_demo_notice: "Exemple d'affichage (valeurs fictives)",
         usage_intended: "Usage prévu : DeepGuard est un outil gratuit et non lucratif de vérification, destiné au grand public. Il aide à repérer des signes possibles de manipulation d'un visage dans une image ou une vidéo.",
         usage_forbidden: "Usages non autorisés : enquête (policière, judiciaire ou privée), preuve devant un tribunal ou une administration, tout usage commercial ou rémunéré.",
+        usage_high_risk: "DeepGuard ne doit pas être transformé en système d'IA à haut risque. En particulier, son utilisation pour évaluer la fiabilité d'une preuve dans une enquête ou des poursuites pénales, pour le compte d'une autorité répressive, est exclue.",
 
         // Features Section
         features_title: "Technologie de Pointe",
@@ -499,6 +501,7 @@ const translations = {
         hero_demo_notice: "Ejemplo de visualización (valores ficticios)",
         usage_intended: "Uso previsto: DeepGuard es una herramienta de verificación gratuita y sin ánimo de lucro, destinada al público en general. Ayuda a detectar posibles indicios de manipulación de un rostro en una imagen o un video.",
         usage_forbidden: "Usos no autorizados: investigación (policial, judicial o privada), prueba ante un tribunal o una administración, cualquier uso comercial o remunerado.",
+        usage_high_risk: "DeepGuard no debe convertirse en un sistema de IA de alto riesgo. En particular, queda excluido su uso para evaluar la fiabilidad de las pruebas durante la investigación o el enjuiciamiento de delitos, por cuenta o en nombre de una autoridad garante del cumplimiento del Derecho.",
 
         // Features Section
         features_title: "Tecnología de Vanguardia",
