@@ -44,7 +44,7 @@ const translations = {
 
         // About Section
         about_title: "About DeepGuard",
-        about_p1: "DeepGuard is a cutting-edge deepfake detection system built with modern AI techniques. It uses a ConvNeXt-Base architecture trained on 28,000+ professional samples from FaceForensics++ and Celeb-DF datasets.",
+        about_p1: "DeepGuard is a cutting-edge deepfake detection system built with modern AI techniques. It uses a ConvNeXt-Base architecture trained on 28,772 face crops split between training, validation and test from FaceForensics++ and Celeb-DF datasets.",
         about_p2: "With Grad-CAM, the attention map shows the areas that weighed most in the model's decision. For videos, the frame-by-frame timeline shows the frames the model flagged.",
         about_role: "Aspiring ML Engineer",
         about_education: "MsC Computer Science & Data Science",
@@ -128,7 +128,7 @@ const translations = {
         // How It Works
         how_title: "How DeepGuard Works",
         how_convnext_title: "ConvNeXt-Base Model",
-        how_convnext_desc: "89M parameter deep neural network trained on 28,000+ images from FaceForensics++ and Celeb-DF datasets.",
+        how_convnext_desc: "89M parameter deep neural network trained on 28,772 face crops split between training, validation and test from FaceForensics++ and Celeb-DF datasets.",
         how_gradcam_title: "Grad-CAM Visualization",
         how_gradcam_desc: "The attention map shows the areas that weighed most in the model's decision.",
         how_multi_title: "Multi-Method Detection",
@@ -281,7 +281,7 @@ const translations = {
 
         // About Section
         about_title: "À propos de DeepGuard",
-        about_p1: "DeepGuard est un système de détection de deepfakes de pointe construit avec des techniques d'IA modernes. Il utilise une architecture ConvNeXt-Base entraînée sur plus de 28 000 échantillons professionnels de FaceForensics++ et Celeb-DF.",
+        about_p1: "DeepGuard est un système de détection de deepfakes de pointe construit avec des techniques d'IA modernes. Il utilise une architecture ConvNeXt-Base entraînée sur 28 772 visages recadrés répartis entre entraînement, validation et test de FaceForensics++ et Celeb-DF.",
         about_p2: "Avec Grad-CAM, la carte d'attention montre les zones qui ont le plus pesé dans la décision du modèle. Pour les vidéos, la timeline image par image montre les images que le modèle a signalées.",
         about_role: "Aspirante Ingénieure ML",
         about_education: "Master Informatique & Data Science",
@@ -365,7 +365,7 @@ const translations = {
         // How It Works
         how_title: "Comment fonctionne DeepGuard",
         how_convnext_title: "Modèle ConvNeXt-Base",
-        how_convnext_desc: "Réseau de neurones profond de 89M paramètres entraîné sur plus de 28 000 images de FaceForensics++ et Celeb-DF.",
+        how_convnext_desc: "Réseau de neurones profond de 89M paramètres entraîné sur 28 772 visages recadrés répartis entre entraînement, validation et test de FaceForensics++ et Celeb-DF.",
         how_gradcam_title: "Visualisation Grad-CAM",
         how_gradcam_desc: "La carte d'attention montre les zones qui ont le plus pesé dans la décision du modèle.",
         how_multi_title: "Détection Multi-Méthodes",
@@ -518,7 +518,7 @@ const translations = {
 
         // About Section
         about_title: "Acerca de DeepGuard",
-        about_p1: "DeepGuard es un sistema de detección de deepfakes de vanguardia construido con técnicas modernas de IA. Utiliza una arquitectura ConvNeXt-Base entrenada en más de 28,000 muestras profesionales de FaceForensics++ y Celeb-DF.",
+        about_p1: "DeepGuard es un sistema de detección de deepfakes de vanguardia construido con técnicas modernas de IA. Utiliza una arquitectura ConvNeXt-Base entrenada en 28 772 recortes de rostros repartidos entre entrenamiento, validación y prueba de FaceForensics++ y Celeb-DF.",
         about_p2: "Con Grad-CAM, el mapa de atención muestra las zonas que más pesaron en la decisión del modelo. Para videos, la línea de tiempo cuadro por cuadro muestra los cuadros que el modelo ha señalado.",
         about_role: "Aspirante a Ingeniera ML",
         about_education: "Máster en Informática y Ciencia de Datos",
@@ -602,7 +602,7 @@ const translations = {
         // How It Works
         how_title: "Cómo funciona DeepGuard",
         how_convnext_title: "Modelo ConvNeXt-Base",
-        how_convnext_desc: "Red neuronal profunda de 89M parámetros entrenada en más de 28,000 imágenes de FaceForensics++ y Celeb-DF.",
+        how_convnext_desc: "Red neuronal profunda de 89M parámetros entrenada en 28 772 recortes de rostros repartidos entre entrenamiento, validación y prueba de FaceForensics++ y Celeb-DF.",
         how_gradcam_title: "Visualización Grad-CAM",
         how_gradcam_desc: "El mapa de atención muestra las zonas que más pesaron en la decisión del modelo.",
         how_multi_title: "Detección Multi-Método",

@@ -21,7 +21,7 @@ pinned: false
 
 ##  Présentation
 
-DeepGuard est une application complète de détection de deepfakes combinant un modèle ConvNeXt-Base entraîné sur 28 000+ images avec une API FastAPI et une interface web moderne. La carte d'attention Grad-CAM montre les zones qui ont le plus pesé dans la décision du modèle.
+DeepGuard est une application complète de détection de deepfakes combinant un modèle ConvNeXt-Base entraîné sur 28 772 visages recadrés, répartis entre entraînement, validation et test, avec une API FastAPI et une interface web moderne. La carte d'attention Grad-CAM montre les zones qui ont le plus pesé dans la décision du modèle.
 
 > **Analyse d'image suspendue depuis le 15/12/2026** : le modèle a été entraîné sur des visages découpés, alors que l'analyse d'image lui envoie l'image entière ; elle est coupée le temps d'étudier un recadrage automatique du visage (les routes d'image répondent 503). L'analyse vidéo reste disponible.
 
@@ -51,7 +51,7 @@ DeepGuard est une application complète de détection de deepfakes combinant un 
 
 Ces chiffres ne sont pas reproduits : le jeu de test, le protocole et le script d'évaluation ne sont pas disponibles.
 
-**Bases d'entraînement :** FaceForensics++ (Deepfakes, Face2Face, FaceSwap, NeuralTextures et Deep Fake Detection Dataset) et Celeb-DF v2.
+**Bases d'entraînement :** FaceForensics++ (Deepfakes, Face2Face, FaceSwap, NeuralTextures et Deep Fake Detection Dataset) et Celeb-DF v2. Utilisation du jeu Google pour le modèle final : non confirmée.
 
 Exploration initiale (notebook retiré, encore présent dans l'historique) : base Real and Fake Face Detection, CIPLAB, Yonsei University (Kaggle), licence CC BY-NC-SA 4.0. Non utilisée pour le modèle final.
 

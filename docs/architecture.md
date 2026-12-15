@@ -51,9 +51,10 @@ Input Image (224×224×3)
 
 ### Entraînement
 
-- **Datasets :** FaceForensics++ (Deepfakes, Face2Face, FaceSwap, NeuralTextures et Deep Fake Detection Dataset) et Celeb-DF v2
-- **Total images :** ~28 000 (équilibré real/fake)
-- **Augmentations :** albumentations (Resize 224, Normalize ImageNet)
+- **Datasets :** FaceForensics++ (Deepfakes, Face2Face, FaceSwap, NeuralTextures et Deep Fake Detection Dataset) et Celeb-DF v2. Utilisation du jeu Google pour le modèle final : non confirmée.
+- **Données :** 28 772 visages recadrés (MTCNN), extraits de 2 879 vidéos ; 9 882 visages réels et 18 890 faux, soit environ 1,9 faux pour 1 réel ; répartis entre entraînement (20 140), validation (4 315) et test (4 317)
+- **Compensation du déséquilibre :** tirage pondéré des classes (WeightedRandomSampler) sur le jeu d'entraînement seul ; la validation et le test ne sont pas rééquilibrés
+- **Augmentations et prétraitement :** entraînement : redimensionnement 224, 7 augmentations aléatoires (retournement horizontal, rotation, décalage/zoom/rotation, couleur, flou gaussien, bruit gaussien, compression JPEG), puis normalisation ImageNet ; validation, test et inférence : redimensionnement 224 et normalisation seulement
 - **Optimisation :** Transfer learning depuis ImageNet-22k fine-tuned on ImageNet-1k
 - **Résultats :** 98.05% accuracy, 0.9928 AUC-ROC (annoncés, non reproduits : jeu de test, protocole et script d'évaluation indisponibles)
 
