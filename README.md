@@ -51,7 +51,7 @@ DeepGuard est une application complète de détection de deepfakes combinant un 
 
 Ces chiffres ne sont pas reproduits : le jeu de test, le protocole et le script d'évaluation ne sont pas disponibles.
 
-**Bases d'entraînement :** FaceForensics++ (Deepfakes, Face2Face, FaceSwap, NeuralTextures et Deep Fake Detection Dataset) et Celeb-DF v2. Utilisation du jeu Google pour le modèle final : non confirmée.
+**Bases d'entraînement :** FaceForensics++ (vidéos originales YouTube et quatre méthodes de manipulation : Deepfakes, Face2Face, FaceSwap, NeuralTextures) et Celeb-DF v2.
 
 Exploration initiale (notebook retiré, encore présent dans l'historique) : base Real and Fake Face Detection, CIPLAB, Yonsei University (Kaggle), licence CC BY-NC-SA 4.0. Non utilisée pour le modèle final.
 
