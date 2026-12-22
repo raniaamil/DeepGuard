@@ -80,8 +80,7 @@ class DeepfakeDetectorV3Enhanced:
                 dropout_rate=0.3
             )
             
-            # weights_only=True : le fichier ne contient que des tenseurs (clé model_state_dict)
-            checkpoint = torch.load(model_path, map_location=self.device, weights_only=True)
+            checkpoint = torch.load(model_path, map_location=self.device, weights_only=False)
             model.load_state_dict(checkpoint['model_state_dict'])
             
             model.to(self.device)
