@@ -584,8 +584,7 @@ body::before {
 
 .result-status {
     font-family: var(--font-heading);
-    font-size: 1.35rem;
-    line-height: 1.35;
+    font-size: 2.5rem;
     font-weight: 700;
     margin-bottom: 0.5rem;
 }
@@ -609,22 +608,6 @@ body::before {
 .result-description {
     color: var(--text-secondary);
     font-size: 0.95rem;
-}
-
-.result-warning {
-    margin-top: 0.75rem;
-}
-
-/* Footer (app page) */
-.app-footer {
-    padding: 2rem 1rem;
-    text-align: center;
-    color: var(--text-secondary);
-    font-size: 0.85rem;
-}
-
-.app-footer a {
-    color: var(--violet-light);
 }
 
 /* Result Placeholder */
@@ -1581,26 +1564,4 @@ body::before {
     color: var(--text-muted);
     font-style: italic;
     transition: opacity 0.3s ease;
-}
-
-/* Analyse d'image (E28) : cadre du visage analysé sur l'aperçu, placé par
-   results.js à l'échelle de l'image affichée */
-.preview-image-wrap {
-    position: relative;
-}
-
-.analysed-face-box {
-    position: absolute;
-    border: 2px solid var(--violet-light);
-    border-radius: 4px;
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6);
-    pointer-events: none;
-}
-
-.analysed-face-note,
-.result-limit,
-.gradcam-scope {
-    margin-top: 0.75rem;
-    font-size: 0.85rem;
-    color: var(--text-secondary);
 }
