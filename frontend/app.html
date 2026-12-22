@@ -176,7 +176,7 @@
         <!-- Header -->
         <div class="app-header">
             <h1 class="app-title" data-i18n="app_title">AI Deepfake Detection</h1>
-            <p class="app-subtitle" data-i18n="app_subtitle">Upload an image or video to analyze for deepfake manipulation with full explainability</p>
+            <p class="app-subtitle" data-i18n="app_subtitle">Upload an image or video to look for possible signs of deepfake manipulation, with an attention map</p>
         </div>
 
         <!-- Tabs -->
@@ -222,7 +222,12 @@
                             <span data-i18n="result_uploaded_image">Uploaded Image</span>
                             <button class="btn-secondary btn-small" onclick="window.uploadHandler.reset('image')" data-i18n="result_reset">Reset</button>
                         </h3>
-                        <img id="previewImage" alt="Uploaded image">
+                        <!-- Cadre du visage analysé (analysed_face_box), posé par results.js -->
+                        <div class="preview-image-wrap">
+                            <img id="previewImage" alt="Uploaded image">
+                            <div id="analysedFaceBox" class="analysed-face-box" style="display: none;"></div>
+                        </div>
+                        <p id="analysedFaceNote" class="analysed-face-note" style="display: none;"></p>
                         <!-- Affiché à la place de l'aperçu quand l'image ne peut pas
                              être chargée avant l'analyse (URL protégée par hotlink) -->
                         <div id="previewImagePlaceholder" class="preview-placeholder" style="display: none;">
@@ -267,9 +272,6 @@
 
                 <!-- Explainability Section -->
                 <div id="imageExplainability" style="display: none;"></div>
-
-                <!-- Model Metrics Section -->
-                <div id="imageModelMetrics" style="display: none;"></div>
             </div>
 
             <!-- How It Works Section -->
@@ -284,7 +286,7 @@
                             </svg>
                         </div>
                         <h4 data-i18n="how_convnext_title">ConvNeXt-Base Model</h4>
-                        <p data-i18n="how_convnext_desc">89M parameter deep neural network trained on 28,000+ images from FaceForensics++ and Celeb-DF datasets.</p>
+                        <p data-i18n="how_convnext_desc">89M parameter deep neural network trained on 28,772 face crops split between training, validation and test from FaceForensics++ and Celeb-DF datasets.</p>
                     </div>
                     <div class="how-card">
                         <div class="how-icon">
@@ -293,7 +295,7 @@
                             </svg>
                         </div>
                         <h4 data-i18n="how_gradcam_title">Grad-CAM Visualization</h4>
-                        <p data-i18n="how_gradcam_desc">See exactly where the model focuses its attention to make decisions, highlighting suspicious regions.</p>
+                        <p data-i18n="how_gradcam_desc">The attention map shows the areas that weighed most in the model's decision.</p>
                     </div>
                     <div class="how-card">
                         <div class="how-icon">
@@ -314,7 +316,7 @@
                             </svg>
                         </div>
                         <h4 data-i18n="how_confidence_title">Confidence Scoring</h4>
-                        <p data-i18n="how_confidence_desc">Get detailed probability distributions and confidence levels to understand the reliability of each prediction.</p>
+                        <p data-i18n="how_confidence_desc">Get the probability distribution and the model's confidence level for each prediction. This level does not guarantee that the result is correct.</p>
                     </div>
                 </div>
                 <div class="limitations-section">
@@ -407,8 +409,6 @@
                 <!-- Analysis Stats Section -->
                 <div id="videoAnalysisStats" style="display: none;"></div>
 
-                <!-- Model Metrics Section -->
-                <div id="videoModelMetrics" style="display: none;"></div>
             </div>
 
             <!-- How It Works for Video -->
@@ -460,6 +460,13 @@
             </div>
         </div>
     </div>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <p data-i18n="footer_copyright">© 2025 DeepGuard. Created by Rania AMIL.</p>
+        <p data-i18n="footer_license">Code under the MIT license. The trained model is offered for non-profit use only; the rights to reuse the weights are not established.</p>
+        <p><a href="index.html#privacy" data-i18n="footer_privacy">Privacy</a></p>
+    </footer>
 
     <!-- Loading Overlay -->
     <div class="loading-overlay" id="loadingOverlay" style="display: none;">

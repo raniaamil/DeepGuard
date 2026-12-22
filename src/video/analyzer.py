@@ -4,8 +4,9 @@ Avec timeline des scores par frame et frames suspectes
 """
 
 import cv2
+import math
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageOps
 import torch
 from pathlib import Path
 import logging
@@ -16,6 +17,27 @@ import io
 from facenet_pytorch import MTCNN
 
 logger = logging.getLogger(__name__)
+
+
+def training_face_to_uint8(face_tensor: torch.Tensor) -> np.ndarray:
+    """Convertit le visage MTCNN (tenseur C x H x W) en tableau uint8 H x W x 3 (RGB).
+
+    Reproduit volontairement la conversion de la préparation des données
+    d'entraînement (visages enregistrés avec MTCNN post_process=True puis
+    ToPILImage). Ne pas la corriger sans réentraîner le modèle : les couleurs
+    déformées sont celles que le modèle a apprises. Voir le dossier de
+    conformité, écarts E01 et E28.
+
+    Opération : multiplication par 255 en float32, troncature vers zéro, puis
+    réduction modulo 256 (les valeurs négatives s'enroulent : -1 donne 255).
+    Elle est écrite explicitement, sans transtypage direct d'un nombre négatif
+    en uint8 (comportement non défini en C), pour rester identique d'une
+    machine à l'autre. Aucune compression JPEG.
+    """
+    scaled = face_tensor.detach().cpu().to(torch.float32).mul(255)
+    # trunc : vers zéro ; int32 puis masque 0xFF : modulo 256 (complément à deux)
+    wrapped = torch.trunc(scaled).to(torch.int32).bitwise_and(0xFF).to(torch.uint8)
+    return wrapped.permute(1, 2, 0).contiguous().numpy()
 
 
 class EnhancedVideoAnalyzer:
@@ -43,6 +65,9 @@ class EnhancedVideoAnalyzer:
             min_face_size=40,
             thresholds=[0.6, 0.7, 0.7],
             factor=0.709,
+            # post_process=True comme à l'entraînement : MTCNN renvoie le visage
+            # standardisé (valeurs d'environ -1 à 1), converti ensuite par
+            # training_face_to_uint8. Voir cette fonction avant de modifier.
             post_process=True,
             keep_all=False,
             device=self.device
@@ -94,8 +119,6 @@ class EnhancedVideoAnalyzer:
             'height': height
         }
         
-        logger.info(f"Video: {total_frames} frames, {fps:.1f} FPS, {duration:.1f}s")
-        
         frames_data = []
         
         # Calculer les indices à extraire
@@ -124,7 +147,6 @@ class EnhancedVideoAnalyzer:
         
         cap.release()
         
-        logger.info(f"{len(frames_data)} frames extracted")
         return frames_data, video_metadata
 
     def _format_timestamp(self, seconds: float) -> str:
@@ -154,8 +176,6 @@ class EnhancedVideoAnalyzer:
         """
         start_time = time.time()
         
-        logger.info(f"Enhanced video analysis: {video_path}")
-        
         try:
             # Extraction des frames
             frames_data, video_metadata = self.extract_frames_enhanced(
@@ -166,7 +186,6 @@ class EnhancedVideoAnalyzer:
                 return {
                     'success': False,
                     'error': 'No frames extracted',
-                    'video_path': video_path,
                     'video_metadata': video_metadata
                 }
             
@@ -185,8 +204,7 @@ class EnhancedVideoAnalyzer:
                     
                     if face_tensor is not None:
                         # Convertir le visage détecté
-                        face_array = face_tensor.permute(1, 2, 0).cpu().numpy()
-                        face_array = (face_array * 255).astype(np.uint8)
+                        face_array = training_face_to_uint8(face_tensor)
                         face_pil = Image.fromarray(face_array)
                         
                         # Prédiction
@@ -235,14 +253,14 @@ class EnhancedVideoAnalyzer:
                         })
                         
                 except Exception as e:
-                    logger.warning(f"Error on frame {frame_info['frame_index']}: {e}")
+                    logger.warning(f"media=video frame error_type={type(e).__name__}")
                     timeline_data.append({
                         'frame_index': frame_info['frame_index'],
                         'sequence_index': frame_info['sequence_index'],
                         'timestamp_seconds': frame_info['timestamp_seconds'],
                         'timestamp_formatted': frame_info['timestamp_formatted'],
                         'face_detected': False,
-                        'error': str(e)
+                        'error': 'Frame analysis failed.'
                     })
             
             # Calculer les statistiques
@@ -252,7 +270,6 @@ class EnhancedVideoAnalyzer:
                 return {
                     'success': False,
                     'error': 'No faces detected in video',
-                    'video_path': video_path,
                     'video_metadata': video_metadata,
                     'frames_analyzed': len(frames_data),
                     'faces_detected': 0
@@ -285,7 +302,6 @@ class EnhancedVideoAnalyzer:
             # Construire le résultat final
             result = {
                 'success': True,
-                'video_path': video_path,
                 
                 # Résultat principal
                 'is_deepfake': bool(is_deepfake),
@@ -323,20 +339,18 @@ class EnhancedVideoAnalyzer:
                 ),
                 
                 # Infos modèle
-                'model_version': 'ConvNeXt-Base v3',
-                'model_accuracy': '98.05%'
+                'model_version': 'ConvNeXt-Base v3'
             }
             
-            logger.info(f"Analysis complete: {result['prediction']} ({confidence*100:.1f}%)")
+            logger.info(f"media=video status=success verdict={result['prediction']}")
             
             return result
             
         except Exception as e:
-            logger.error(f"Enhanced video analysis error: {e}")
+            logger.error(f"media=video error_type={type(e).__name__}")
             return {
                 'success': False,
-                'error': str(e),
-                'video_path': str(video_path),
+                'error': 'Video analysis failed.',
                 'processing_time_seconds': float(time.time() - start_time)
             }
 
@@ -487,3 +501,74 @@ class EnhancedVideoAnalyzer:
 def create_enhanced_video_analyzer(predictor, device='cpu') -> EnhancedVideoAnalyzer:
     """Factory function pour créer l'analyseur vidéo enrichi"""
     return EnhancedVideoAnalyzer(predictor, device)
+
+
+# ═══════════════════════════════════════════════════════════════════
+# ANALYSE D'IMAGE : recadrage du visage comme pour la vidéo (E28)
+# ═══════════════════════════════════════════════════════════════════
+
+def prepare_image_for_face_detection(image: Image.Image) -> Image.Image:
+    """Redresse l'image selon sa balise EXIF puis la convertit en RGB.
+
+    À faire AVANT la détection : MTCNN échoue sur une image à 4 canaux (RGBA)
+    ou à 1 canal (niveaux de gris), et le navigateur affiche l'image redressée,
+    donc les coordonnées du visage renvoyées doivent l'être aussi.
+    La transparence est posée sur un fond blanc : convert('RGB') seul garderait
+    la couleur stockée sous les pixels transparents, invisible pour l'utilisateur.
+    """
+    image = ImageOps.exif_transpose(image)
+    has_alpha = image.mode in ('RGBA', 'LA', 'PA') or (
+        image.mode == 'P' and 'transparency' in image.info
+    )
+    if has_alpha:
+        rgba = image.convert('RGBA')
+        background = Image.new('RGB', rgba.size, (255, 255, 255))
+        background.paste(rgba, mask=rgba.getchannel('A'))
+        return background
+    if image.mode != 'RGB':
+        return image.convert('RGB')
+    return image
+
+
+def extract_largest_face(face_detector: MTCNN, image: Image.Image) -> Dict:
+    """Détecte les visages et découpe le plus grand, comme pour une trame vidéo.
+
+    `face_detector` est le MTCNN de EnhancedVideoAnalyzer (mêmes réglages).
+    Les étapes sont celles de MTCNN.forward (detect, select_boxes, extract),
+    appelées une par une pour connaître aussi le nombre de visages et la boîte
+    retenue sans lancer la détection deux fois. Le visage découpé est donc le
+    même que celui de `face_detector(image)` (vérifié par les tests), puis il
+    passe par training_face_to_uint8, comme en vidéo.
+
+    Args:
+        face_detector: MTCNN avec keep_all=False et sélection du plus grand visage
+        image: image PIL RGB, déjà redressée (prepare_image_for_face_detection)
+
+    Returns:
+        dict avec faces_detected (int), face (image PIL 224x224 ou None) et
+        box ([x1, y1, x2, y2] en pixels entiers de `image`, ou None) : la boîte
+        de détection du visage retenu, bornée à l'image. Le découpage envoyé au
+        modèle ajoute autour la marge de MTCNN (margin=20).
+    """
+    if face_detector.keep_all or face_detector.selection_method != 'largest':
+        raise ValueError("The face detector must keep only the largest face.")
+
+    boxes, probs, points = face_detector.detect(image, landmarks=True)
+    if boxes is None or len(boxes) == 0:
+        return {'faces_detected': 0, 'face': None, 'box': None}
+
+    selected_boxes, _, _ = face_detector.select_boxes(
+        boxes, probs, points, image, method=face_detector.selection_method
+    )
+    face_tensor = face_detector.extract(image, selected_boxes, None)
+    face = Image.fromarray(training_face_to_uint8(face_tensor))
+
+    x1, y1, x2, y2 = (float(v) for v in selected_boxes[0])
+    width, height = image.size
+    box = [
+        max(0, math.floor(x1)),
+        max(0, math.floor(y1)),
+        min(width, math.ceil(x2)),
+        min(height, math.ceil(y2)),
+    ]
+    return {'faces_detected': int(len(boxes)), 'face': face, 'box': box}

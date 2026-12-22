@@ -22,20 +22,143 @@ class ResultsDisplay {
         console.log('Displaying image results:', result);
         this._lastImageResult = result;
 
-        this.displayMainResult('imageResultCard', result);
-        
         const explainSection = document.getElementById('imageExplainability');
+
+        // Aucun visage détecté : abstention, sans verdict, score ni carte.
+        if (result.status === 'no_face') {
+            this.displayNoFaceResult('imageResultCard');
+            this.clearAnalysedFace();
+            if (explainSection) {
+                explainSection.style.display = 'none';
+                explainSection.innerHTML = '';
+            }
+            this.animateResults();
+            return;
+        }
+
+        this.displayMainResult('imageResultCard', result);
+        this.appendImageLimit('imageResultCard');
+        this.showAnalysedFace(result);
+
         if (explainSection) {
             explainSection.style.display = 'block';
             explainSection.innerHTML = this.generateExplainabilityHTML(result);
         }
 
-        const metricsSection = document.getElementById('imageModelMetrics');
-        if (metricsSection) {
-            metricsSection.style.display = 'block';
-            metricsSection.innerHTML = this.generateModelMetricsHTML(result.model_metrics);
-        }
         this.animateResults();
+    }
+
+    displayNoFaceResult(cardId) {
+        const card = document.getElementById(cardId);
+        if (!card) return;
+
+        card.className = 'result-card animate-fadeIn';
+        card.innerHTML = `<p class="result-description">${this.t('result_no_face')}</p>`;
+    }
+
+    /** Limite de l'analyse d'image, affichée sous le résultat. */
+    appendImageLimit(cardId) {
+        const card = document.getElementById(cardId);
+        if (!card) return;
+
+        card.insertAdjacentHTML(
+            'beforeend',
+            `<p class="result-description result-limit">${this.t('result_image_limit')}</p>`
+        );
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // VISAGE ANALYSÉ (cadre sur l'aperçu)
+    // ═══════════════════════════════════════════════════════════════════
+
+    /**
+     * Encadre sur l'aperçu le visage analysé (analysed_face_box, en pixels de
+     * l'image redressée, comme image_size). Plusieurs visages : une phrase
+     * indique que seul le plus grand a été analysé. Un seul : le cadre seul.
+     */
+    showAnalysedFace(result) {
+        const img = document.getElementById('previewImage');
+        const box = document.getElementById('analysedFaceBox');
+        const note = document.getElementById('analysedFaceNote');
+        const faceBox = result.analysed_face_box;
+        const imageSize = result.image_size;
+
+        if (!img || !box || !Array.isArray(faceBox) || faceBox.length !== 4
+            || !Array.isArray(imageSize) || imageSize.length !== 2) {
+            this.clearAnalysedFace();
+            return;
+        }
+
+        const count = Number(result.faces_detected) || 0;
+        if (note) {
+            if (count > 1) {
+                note.textContent = this.t('result_faces_multiple').replace('{n}', String(count));
+                note.style.display = 'block';
+            } else {
+                note.textContent = '';
+                note.style.display = 'none';
+            }
+        }
+
+        box.setAttribute('role', 'img');
+        box.setAttribute('aria-label', this.t('result_face_box_label'));
+
+        const place = () => {
+            if (this._faceBoxPlacer !== place) return;
+            this.placeAnalysedFaceBox(img, box, faceBox, imageSize);
+        };
+        this._faceBoxPlacer = place;
+
+        if (img.complete && img.naturalWidth) {
+            place();
+        } else {
+            box.style.display = 'none';
+            img.addEventListener('load', place, { once: true });
+        }
+
+        if (!this._faceBoxResizeBound) {
+            window.addEventListener('resize', () => {
+                if (this._faceBoxPlacer) this._faceBoxPlacer();
+            });
+            this._faceBoxResizeBound = true;
+        }
+    }
+
+    /** Place le cadre en tenant compte de object-fit: contain de l'aperçu. */
+    placeAnalysedFaceBox(img, box, faceBox, imageSize) {
+        const [imageWidth, imageHeight] = imageSize;
+        const elementWidth = img.clientWidth;
+        const elementHeight = img.clientHeight;
+
+        if (!imageWidth || !imageHeight || !elementWidth || !elementHeight
+            || img.style.display === 'none') {
+            box.style.display = 'none';
+            return;
+        }
+
+        const scale = Math.min(elementWidth / imageWidth, elementHeight / imageHeight);
+        const offsetX = img.offsetLeft + (elementWidth - imageWidth * scale) / 2;
+        const offsetY = img.offsetTop + (elementHeight - imageHeight * scale) / 2;
+        const [x1, y1, x2, y2] = faceBox;
+
+        box.style.left = `${offsetX + x1 * scale}px`;
+        box.style.top = `${offsetY + y1 * scale}px`;
+        box.style.width = `${(x2 - x1) * scale}px`;
+        box.style.height = `${(y2 - y1) * scale}px`;
+        box.style.display = 'block';
+    }
+
+    clearAnalysedFace() {
+        this._faceBoxPlacer = null;
+
+        const box = document.getElementById('analysedFaceBox');
+        if (box) box.style.display = 'none';
+
+        const note = document.getElementById('analysedFaceNote');
+        if (note) {
+            note.textContent = '';
+            note.style.display = 'none';
+        }
     }
 
     displayVideoResults(result) {
@@ -62,11 +185,6 @@ class ResultsDisplay {
             statsSection.innerHTML = this.generateVideoStatsHTML(result);
         }
 
-        const metricsSection = document.getElementById('videoModelMetrics');
-        if (metricsSection) {
-            metricsSection.style.display = 'block';
-            metricsSection.innerHTML = this.generateModelMetricsHTML(result.model_metrics);
-        }
         this.animateResults();
     }
 
@@ -78,7 +196,6 @@ class ResultsDisplay {
         const status = isReal ? this.t('result_real') : this.t('result_fake');
         const statusIcon = isReal ? this.icon('shield', 32) : this.icon('warning', 32);
         const confidence = (result.confidence * 100).toFixed(1);
-        const description = isReal ? this.t('result_real_desc') : this.t('result_fake_desc');
 
         card.className = `result-card ${isReal ? 'real' : 'fake'} animate-fadeIn`;
         card.innerHTML = `
@@ -87,7 +204,7 @@ class ResultsDisplay {
                 ${status}
             </div>
             <div class="result-confidence">${confidence}%</div>
-            <p class="result-description">${description}</p>
+            <p class="result-description result-warning">${this.t('result_warning')}</p>
         `;
     }
 
@@ -135,61 +252,25 @@ class ResultsDisplay {
     // ═══════════════════════════════════════════════════════════════════
 
     /**
-     * Generates translated key points based on the structured data from the API,
-     * instead of displaying the raw English strings from the backend.
+     * Key points limited to what the system actually produces:
+     * the Grad-CAM attention map and the regions it highlights.
      */
-    getTranslatedKeyPoints(isFake, explainability) {
+    getTranslatedKeyPoints(explainability) {
         const stats = explainability?.attention_stats || {};
         const regions = explainability?.suspicious_regions || [];
         const keyPoints = [];
 
-        if (isFake) {
+        if (explainability?.heatmap_overlay_base64) {
+            keyPoints.push(this.t('kp_attention_map'));
             if (stats.high_attention_ratio > 0.3) {
-                keyPoints.push(this.t('kp_fake_extensive_anomalies'));
+                keyPoints.push(this.t('kp_attention_wide'));
             }
-            if (regions.length > 2) {
-                keyPoints.push(`${regions.length} ${this.t('kp_fake_suspicious_regions')}`);
-            }
-            if (stats.max_activation > 0.9) {
-                keyPoints.push(this.t('kp_fake_high_artifacts'));
-            }
-            if (keyPoints.length === 0) {
-                keyPoints.push(this.t('kp_fake_subtle_patterns'));
-            }
-        } else {
-            if (stats.mean_activation < 0.3) {
-                keyPoints.push(this.t('kp_real_no_anomalies'));
-            }
-            if (stats.std_activation < 0.2) {
-                keyPoints.push(this.t('kp_real_consistent_texture'));
-            }
-            if (keyPoints.length === 0) {
-                keyPoints.push(this.t('kp_real_authentic'));
-            }
+        }
+        if (regions.length > 0) {
+            keyPoints.push(`${this.t('kp_regions_count')} ${regions.length}`);
         }
 
         return keyPoints;
-    }
-
-    /**
-     * Returns translated technical details.
-     */
-    getTranslatedTechnicalDetails(isFake) {
-        if (isFake) {
-            return [
-                this.t('td_fake_gan'),
-                this.t('td_fake_boundaries'),
-                this.t('td_fake_texture'),
-                this.t('td_fake_symmetry')
-            ];
-        } else {
-            return [
-                this.t('td_real_texture'),
-                this.t('td_real_lighting'),
-                this.t('td_real_resolution'),
-                this.t('td_real_proportions')
-            ];
-        }
     }
 
     // ═══════════════════════════════════════════════════════════════════
@@ -322,6 +403,7 @@ class ResultsDisplay {
             html += `
                 <div class="explain-card">
                     <h4>${this.icon('flame', 20)} ${this.t('explain_heatmap')}</h4>
+                    <p class="gradcam-scope">${this.t('explain_heatmap_face')}</p>
                     <div class="gradcam-container">
                         <img class="gradcam-image" src="data:image/png;base64,${explainability.heatmap_overlay_base64}" alt="Grad-CAM">
                     </div>
@@ -355,28 +437,23 @@ class ResultsDisplay {
         }
 
         // Key findings — TRANSLATED (not from backend)
-        const keyPoints = this.getTranslatedKeyPoints(isFake, explainability);
-        const technicalDetails = this.getTranslatedTechnicalDetails(isFake);
+        const keyPoints = this.getTranslatedKeyPoints(explainability);
 
-        html += `
-            <div class="explain-card">
-                <h4>${this.icon('sparkles', 20)} ${this.t('explain_findings')}</h4>
-                <div class="key-points-list">
-                    ${keyPoints.map(point => `
-                        <div class="key-point">
-                            <span class="key-point-icon">${isReal ? this.icon('check', 16) : this.icon('warning', 16)}</span>
-                            <span class="key-point-text">${point}</span>
-                        </div>
-                    `).join('')}
+        if (keyPoints.length > 0) {
+            html += `
+                <div class="explain-card">
+                    <h4>${this.icon('sparkles', 20)} ${this.t('explain_findings')}</h4>
+                    <div class="key-points-list">
+                        ${keyPoints.map(point => `
+                            <div class="key-point">
+                                <span class="key-point-icon">${this.icon('info', 16)}</span>
+                                <span class="key-point-text">${point}</span>
+                            </div>
+                        `).join('')}
+                    </div>
                 </div>
-            </div>
-            <div class="explain-card">
-                <h4>${this.icon('scan', 20)} ${this.t('explain_technical')}</h4>
-                <div class="tech-details-list">
-                    ${technicalDetails.map(detail => `<div class="tech-detail">${detail}</div>`).join('')}
-                </div>
-            </div>
-        `;
+            `;
+        }
 
         html += '</div>';
 
@@ -484,23 +561,6 @@ class ResultsDisplay {
             <div class="recommendation-section">
                 <h4>${this.icon('info', 20)} ${this.t('explain_recommendation')}</h4>
                 <p class="recommendation-text">${recommendation}</p>
-            </div>
-        `;
-    }
-
-    generateModelMetricsHTML(metrics) {
-        if (!metrics) return '';
-        return `
-            <div class="model-metrics-section">
-                <div class="metrics-header"><h3>${this.icon('brain', 22)} ${this.t('model_title')}</h3></div>
-                <div class="metrics-grid">
-                    <div class="metric-item"><div class="metric-value">${metrics.accuracy || '98.05%'}</div><div class="metric-label">${this.t('metric_accuracy')}</div></div>
-                    <div class="metric-item"><div class="metric-value">${metrics.precision || '98.21%'}</div><div class="metric-label">${this.t('metric_precision')}</div></div>
-                    <div class="metric-item"><div class="metric-value">${metrics.recall || '98.84%'}</div><div class="metric-label">${this.t('metric_recall')}</div></div>
-                    <div class="metric-item"><div class="metric-value">${metrics.f1_score || '98.52%'}</div><div class="metric-label">${this.t('metric_f1')}</div></div>
-                    <div class="metric-item"><div class="metric-value">${metrics.auc_roc || '0.9928'}</div><div class="metric-label">${this.t('metric_auc')}</div></div>
-                    <div class="metric-item"><div class="metric-value">${metrics.training_samples || '28k+'}</div><div class="metric-label">${this.t('model_training')}</div></div>
-                </div>
             </div>
         `;
     }

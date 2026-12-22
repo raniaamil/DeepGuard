@@ -51,18 +51,20 @@ Input Image (224×224×3)
 
 ### Entraînement
 
-- **Datasets :** FaceForensics++ (4 méthodes) + Celeb-DF v2
-- **Total images :** ~28 000 (équilibré real/fake)
-- **Augmentations :** albumentations (Resize 224, Normalize ImageNet)
+- **Datasets :** FaceForensics++ (vidéos originales YouTube et quatre méthodes de manipulation : Deepfakes, Face2Face, FaceSwap, NeuralTextures) et Celeb-DF v2.
+- **Données :** 28 772 visages recadrés (MTCNN), extraits de 2 879 vidéos ; 9 882 visages réels et 18 890 faux, soit environ 1,9 faux pour 1 réel ; répartis entre entraînement (20 140), validation (4 315) et test (4 317)
+- **Compensation du déséquilibre :** tirage pondéré des classes (WeightedRandomSampler) sur le jeu d'entraînement seul ; la validation et le test ne sont pas rééquilibrés
+- **Augmentations et prétraitement :** entraînement : redimensionnement 224, 7 augmentations aléatoires (retournement horizontal, rotation, décalage/zoom/rotation, couleur, flou gaussien, bruit gaussien, compression JPEG), puis normalisation ImageNet ; validation, test et inférence : redimensionnement 224 et normalisation seulement
 - **Optimisation :** Transfer learning depuis ImageNet-22k fine-tuned on ImageNet-1k
-- **Résultats :** 98.05% accuracy, 0.9928 AUC-ROC
+- **Résultats :** 98.05% accuracy, 0.9928 AUC-ROC (annoncés, non reproduits : jeu de test, protocole et script d'évaluation indisponibles)
 
 ### Fichier modèle
 
 - Hébergé sur Hugging Face : `raniaamil/deepguard-convnext`
-- Fichier : `best_convnext_deepguard_v3.pth`
-- Contient : `model_state_dict` (checkpoint PyTorch)
-- Taille : ~350 MB
+- Fichier : `poids-propres/best_convnext_deepguard_v3_statedict.pth`
+- Contient : uniquement `model_state_dict` (poids seuls, sans état d'optimiseur)
+- Taille : environ 352 Mo (0,35 Go)
+- Chargement : `torch.load(weights_only=True)`, à une révision figée du dépôt de poids privé (constante `MODEL_REVISION` de `src/api/main.py`)
 
 ---
 
@@ -153,7 +155,7 @@ Agrégation :
 
 | Page         | Fichier      | Rôle                                      |
 |-------------|-------------|-------------------------------------------|
-| Landing     | index.html   | Présentation, features, performances, contact |
+| Landing     | index.html   | Présentation, usage prévu, features, contact, confidentialité |
 | Application | app.html     | Upload, analyse, résultats, explicabilité |
 
 ### Modules JavaScript
@@ -240,16 +242,13 @@ Agrégation :
 ### Frontend
 - Sanitization XSS sur tous les inputs utilisateur
 - Validation URL (blocage javascript:, data:, vbscript:)
-- Honeypot anti-bot sur le formulaire de contact
-- Rate limiting côté client (3 soumissions/minute)
-- Token CSRF côté client
 - Protection clickjacking (vérification self !== top)
 
 ### Backend
 - Validation stricte des fichiers (format, taille, dimensions)
 - CORS configuré
 - Fichiers temporaires nettoyés après chaque analyse vidéo
-- Pas de stockage persistant des données utilisateur
+- Les images et vidéos envoyées ne sont pas conservées après l'analyse (les vidéos, et les images envoyées de plus de 1 Mo, passent par un fichier temporaire supprimé ensuite) ; les journaux de l'application n'enregistrent ni nom de fichier ni URL
 
 ---
 

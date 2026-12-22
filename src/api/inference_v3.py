@@ -1,6 +1,6 @@
 """
 DeepGuard V3 - Inference enrichie avec Grad-CAM
-98.05% accuracy sur test set + Explicabilité
+Avec explicabilité
 """
 
 import torch
@@ -57,7 +57,6 @@ class ConvNeXtDeepfakeDetector(nn.Module):
 class DeepfakeDetectorV3Enhanced:
     """
     Détecteur de deepfakes V3 enrichi avec Grad-CAM
-    Performance : 98.05% accuracy
     """
     
     def __init__(self, model_path: str, device: str = 'cpu'):
@@ -80,21 +79,22 @@ class DeepfakeDetectorV3Enhanced:
                 dropout_rate=0.3
             )
             
-            checkpoint = torch.load(model_path, map_location=self.device, weights_only=False)
+            # weights_only=True : le fichier ne contient que des tenseurs (clé model_state_dict)
+            checkpoint = torch.load(model_path, map_location=self.device, weights_only=True)
             model.load_state_dict(checkpoint['model_state_dict'])
             
             model.to(self.device)
             model.eval()
             
-            logger.info(f"✅ Model loaded: {model_path}")
+            logger.info("✅ Model loaded")
             return model
             
         except Exception as e:
-            logger.error(f"❌ Model loading error: {e}")
+            logger.error(f"❌ Model loading error: {type(e).__name__}")
             raise
 
     def _create_transform(self):
-        """Transforms identiques à l'entraînement"""
+        """Redimensionnement 224 et normalisation : ceux de la validation et du test. À l'entraînement, les visages étaient d'abord recadrés et 7 augmentations aléatoires s'ajoutaient."""
         return A.Compose([
             A.Resize(224, 224),
             A.Normalize(
@@ -111,7 +111,7 @@ class DeepfakeDetectorV3Enhanced:
             self.gradcam = GradCAM(self.model)
             logger.info("✅ Grad-CAM initialized")
         except Exception as e:
-            logger.warning(f"Grad-CAM setup failed: {e}")
+            logger.warning(f"Grad-CAM setup failed: {type(e).__name__}")
             self.gradcam = None
 
     def _image_to_base64(self, image: Image.Image) -> str:
@@ -164,8 +164,7 @@ class DeepfakeDetectorV3Enhanced:
                     'fake': prob_fake
                 },
                 'processing_time_ms': processing_time,
-                'model_version': 'ConvNeXt-Base v3',
-                'model_accuracy': '98.05%'
+                'model_version': 'ConvNeXt-Base v3'
             }
             
             # Grad-CAM si demandé
@@ -174,13 +173,13 @@ class DeepfakeDetectorV3Enhanced:
                     gradcam_result = self._generate_gradcam(image, img_tensor, is_deepfake)
                     result['explainability'] = gradcam_result
                 except Exception as e:
-                    logger.warning(f"Grad-CAM generation failed: {e}")
-                    result['explainability'] = {'error': str(e)}
+                    logger.warning(f"Grad-CAM generation failed: {type(e).__name__}")
+                    result['explainability'] = {'error': 'Grad-CAM generation failed.'}
             
             return result
             
         except Exception as e:
-            logger.error(f"❌ Prediction error: {e}")
+            logger.error(f"❌ Prediction error: {type(e).__name__}")
             raise
 
     def _generate_gradcam(self, image: Image.Image, img_tensor: torch.Tensor, is_fake: bool) -> dict:
@@ -312,41 +311,15 @@ class DeepfakeDetectorV3Enhanced:
 
     def _generate_explanation(self, is_fake: bool, stats: dict, regions: list) -> dict:
         """Génère une explication de la décision"""
-        key_points = []
-        
-        if is_fake:
-            if stats['high_attention_ratio'] > 0.3:
-                key_points.append("Extensive anomaly regions detected.")
-            if len(regions) > 2:
-                key_points.append(f"{len(regions)} Suspicious regions identified.")
-            if stats['max_activation'] > 0.9:
-                key_points.append("High concentration of artifacts.")
-            if not key_points:
-                key_points.append("Subtle manipulation patterns detected.")
-                
-            technical = [
-                "GAN compression artifact analysis.",
-                "Detection of inconsistencies at the face boundaries.",
-                "Verification of skin texture consistency."
-            ]
-        else:
-            if stats['mean_activation'] < 0.3:
-                key_points.append("No significant anomalies detected.")
-            if stats['std_activation'] < 0.2:
-                key_points.append("Consistent and natural facial texture.")
-            if not key_points:
-                key_points.append("The image exhibits authentic characteristics.")
-                
-            technical = [
-                "Verification of texture consistency.",
-                "Lighting and shadow analysis.",
-                "Validation of facial proportions."
-            ]
-        
+        key_points = ["Areas the model looked at: see the attention map."]
+        if stats['high_attention_ratio'] > 0.3:
+            key_points.append("The attention map covers a large area of the image.")
+        if regions:
+            key_points.append(f"Regions highlighted by the attention map: {len(regions)}")
+
         return {
             'summary': f"{'Deepfake detected' if is_fake else 'Authentic image'}",
-            'key_points': key_points,
-            'technical_details': technical
+            'key_points': key_points
         }
 
 

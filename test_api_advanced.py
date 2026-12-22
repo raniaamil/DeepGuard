@@ -19,7 +19,6 @@ def test_metrics():
     data = response.json()
     print(f"Total predictions: {data['statistics']['total_predictions']}")
     print(f"Uptime: {data['statistics']['uptime_hours']:.2f} hours")
-    print(f"Model accuracy: {data['model']['accuracy']}")
 
 
 def test_health_detailed():

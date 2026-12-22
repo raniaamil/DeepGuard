@@ -653,13 +653,19 @@ class UploadHandler {
 
     hideExplainabilitySections(type) {
         const sections = type === 'image'
-            ? ['imageExplainability', 'imageModelMetrics']
-            : ['videoTimeline', 'videoSuspiciousFrames', 'videoAnalysisStats', 'videoModelMetrics'];
+            ? ['imageExplainability']
+            : ['videoTimeline', 'videoSuspiciousFrames', 'videoAnalysisStats'];
 
         sections.forEach(id => {
             const el = document.getElementById(id);
             if (el) el.style.display = 'none';
         });
+
+        // Le cadre et la note du visage analysé appartiennent au résultat
+        // précédent : ils disparaissent avec lui.
+        if (type === 'image' && window.resultsDisplay) {
+            window.resultsDisplay.clearAnalysedFace();
+        }
     }
 
     resetResultCard(cardId) {

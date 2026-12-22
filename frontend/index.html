@@ -6,12 +6,12 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <!-- SEO Meta Tags -->
-    <meta name="description" content="Advanced AI-powered deepfake detection with 98% accuracy. Analyze images and videos instantly with Grad-CAM explainability.">
+    <meta name="description" content="Advanced AI-powered deepfake detection. Analyze images and videos instantly with a Grad-CAM attention map.">
     <meta name="keywords" content="deepfake detection, AI, deep learning, ConvNeXt, Grad-CAM, face manipulation, video analysis">
     <meta name="author" content="Rania AMIL">
     <!-- Open Graph -->
     <meta property="og:title" content="DeepGuard - AI Deepfake Detection">
-    <meta property="og:description" content="Advanced AI-powered deepfake detection with 98% accuracy and full explainability.">
+    <meta property="og:description" content="Advanced AI-powered deepfake detection with a Grad-CAM attention map.">
     <meta property="og:image" content="https://deep-guard.netlify.app/images/logo.png">
     <meta property="og:url" content="https://deep-guard.netlify.app">
     <meta property="og:type" content="website">
@@ -19,7 +19,7 @@
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="DeepGuard - AI Deepfake Detection">
-    <meta name="twitter:description" content="Advanced AI-powered deepfake detection with 98% accuracy and full explainability.">
+    <meta name="twitter:description" content="Advanced AI-powered deepfake detection with a Grad-CAM attention map.">
     <meta name="twitter:image" content="https://deep-guard.netlify.app/images/logo.png">
 
 
@@ -112,7 +112,7 @@
         .analysis-demo {
             position: relative;
             width: 320px;
-            height: 400px;
+            min-height: 400px;
         }
 
         .scan-container {
@@ -175,6 +175,14 @@
             40% { opacity: 1; r: 6; }
             60% { opacity: 1; r: 4; }
             100% { opacity: 0.5; r: 4; }
+        }
+
+        .demo-notice {
+            margin-bottom: 0.75rem;
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-primary);
         }
 
         /* Analysis bars */
@@ -378,48 +386,6 @@
             line-height: 1.5;
         }
 
-        /* Performance Section */
-        .performance {
-            padding: 6rem 0;
-            background: rgba(139, 92, 246, 0.03);
-        }
-
-        .performance-container {
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 0 2rem;
-        }
-
-        .performance-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 1.5rem;
-            margin-top: 3rem;
-        }
-
-        .performance-card {
-            background: var(--bg-card);
-            border: 1px solid rgba(139, 92, 246, 0.15);
-            border-radius: 16px;
-            padding: 2rem;
-            text-align: center;
-        }
-
-        .performance-value {
-            font-family: var(--font-heading);
-            font-size: 2.5rem;
-            font-weight: 700;
-            color: var(--violet-primary);
-            margin-bottom: 0.5rem;
-        }
-
-        .performance-label {
-            color: var(--text-secondary);
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
         /* About Section */
         .about {
             padding: 6rem 0;
@@ -526,99 +492,56 @@
             margin-bottom: 3rem;
         }
 
-        .contact-form {
-            background: var(--bg-card);
-            border: 1px solid rgba(139, 92, 246, 0.15);
-            border-radius: 20px;
-            padding: 2.5rem;
+        .contact-actions {
+            text-align: center;
         }
 
-        .form-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1.5rem;
-        }
-
-        @media (max-width: 600px) {
-            .form-row {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .form-group {
-            margin-bottom: 1.5rem;
-        }
-
-        .form-group label {
-            display: block;
-            font-size: 0.9rem;
-            font-weight: 500;
+        .contact-note {
+            margin-top: 1rem;
             color: var(--text-secondary);
-            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
         }
 
-        .form-group input,
-        .form-group select,
-        .form-group textarea {
-            width: 100%;
-            background: var(--bg-secondary);
-            border: 1px solid rgba(139, 92, 246, 0.2);
-            border-radius: 10px;
-            padding: 0.875rem 1rem;
-            color: var(--text-primary);
-            font-size: 0.95rem;
-            font-family: var(--font-primary);
-            transition: all 0.3s ease;
+        /* Usage notice */
+        .usage {
+            padding: 2rem;
         }
 
-        .form-group input:focus,
-        .form-group select:focus,
-        .form-group textarea:focus {
-            outline: none;
-            border-color: var(--violet-primary);
-            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+        .usage-box {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--bg-card);
+            border: 1px solid rgba(139, 92, 246, 0.35);
+            border-radius: 16px;
+            padding: 1.5rem 2rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
         }
 
-        .form-group input.error,
-        .form-group select.error,
-        .form-group textarea.error {
-            border-color: var(--error);
+        .usage-box p + p {
+            margin-top: 0.75rem;
         }
 
-        .form-group input::placeholder,
-        .form-group textarea::placeholder {
-            color: var(--text-muted);
+        /* Privacy */
+        .privacy {
+            padding: 4rem 0;
         }
 
-        .form-group select {
-            cursor: pointer;
-            appearance: none;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23A0A0A0' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-            background-repeat: no-repeat;
-            background-position: right 1rem center;
-            padding-right: 2.5rem;
+        .privacy-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
         }
 
-        .form-group select option {
-            background: var(--bg-secondary);
-            color: var(--text-primary);
+        .privacy-container p {
+            margin-bottom: 1rem;
         }
 
-        .form-group textarea {
-            resize: vertical;
-            min-height: 120px;
-        }
-
-        .submit-btn {
-            width: 100%;
-            justify-content: center;
-            padding: 1rem 2rem;
-            font-size: 1rem;
-            margin-top: 0.5rem;
-        }
-
-        .submit-btn:hover {
-            transform: translateY(-2px);
+        .privacy a,
+        .footer a {
+            color: var(--violet-light);
         }
 
         /* Responsive */
@@ -687,7 +610,6 @@
             </div>
             <div class="nav-links">
                 <a href="#features" class="nav-link" data-i18n="nav_features">Features</a>
-                <a href="#performance" class="nav-link" data-i18n="nav_performance">Performance</a>
                 <a href="#about" class="nav-link" data-i18n="nav_about">About</a>
                 <a href="#contact" class="nav-link" data-i18n="nav_contact">Contact</a>
                 <a href="app.html" class="nav-link nav-cta" data-i18n="nav_try_now">Try Now →</a>
@@ -733,24 +655,13 @@
             <div class="hero-content">
                 <h1 class="hero-title">
                     <span data-i18n="hero_title_1">Detect</span> <span class="gradient-text" data-i18n="hero_title_2">Deepfakes</span><br>
-                    <span data-i18n="hero_title_3">with AI Precision</span>
+                    <span data-i18n="hero_title_3">with AI</span>
                 </h1>
-                <p class="hero-subtitle" data-i18n="hero_subtitle">
-                    Advanced ConvNeXt-Base model achieving 98% accuracy with full explainability. 
-                    Analyze images and videos instantly with Grad-CAM visualizations.
-                </p>
+                <p class="hero-subtitle" data-i18n="hero_subtitle">Advanced ConvNeXt-Base model. Analyze images and videos: the Grad-CAM attention map shows the areas that weighed most in the model's decision.</p>
                 <div class="hero-stats">
-                    <div class="stat">
-                        <span class="stat-number">98.05%</span>
-                        <span class="stat-label" data-i18n="hero_stat_accuracy">Accuracy</span>
-                    </div>
                     <div class="stat">
                         <span class="stat-number">28k+</span>
                         <span class="stat-label" data-i18n="hero_stat_training">Training Images</span>
-                    </div>
-                    <div class="stat">
-                        <span class="stat-number">&lt;300ms</span>
-                        <span class="stat-label" data-i18n="hero_stat_inference">Inference Time</span>
                     </div>
                 </div>
                 <div class="hero-actions">
@@ -797,6 +708,7 @@
                                 </defs>
                             </svg>
                         </div>
+                        <p class="demo-notice" data-i18n="hero_demo_notice">Sample display (made-up values)</p>
                         <!-- Analysis bars -->
                         <div class="analysis-bars">
                             <div class="bar-item">
@@ -821,10 +733,19 @@
                             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                             <path d="m9 12 2 2 4-4"/>
                         </svg>
-                        <span class="badge-text" data-i18n="hero_badge_authentic">AUTHENTIC</span>
+                        <span class="badge-text" data-i18n="hero_badge_authentic">NO SIGN DETECTED</span>
                     </div>
                 </div>
             </div>
+        </div>
+    </section>
+
+    <!-- Usage notice -->
+    <section id="usage" class="usage">
+        <div class="usage-box">
+            <p data-i18n="usage_intended">Intended use: DeepGuard is a free, non-profit verification tool for the general public. It helps spot possible signs of face manipulation in an image or video.</p>
+            <p data-i18n="usage_forbidden">Unauthorized uses: investigations (police, judicial or private), evidence before a court or an administration, any commercial or paid use.</p>
+            <p data-i18n="usage_high_risk">DeepGuard must not be turned into a high-risk AI system. In particular, using it to evaluate the reliability of evidence in a criminal investigation or prosecution, for or on behalf of a law enforcement authority, is excluded.</p>
         </div>
     </section>
 
@@ -851,7 +772,7 @@
                     </svg>
                 </div>
                 <h3 data-i18n="feature_gradcam_title">Grad-CAM Heatmaps</h3>
-                <p data-i18n="feature_gradcam_desc">Visual explainability showing exactly where the model detects anomalies</p>
+                <p data-i18n="feature_gradcam_desc">The attention map shows the areas that weighed most in the model's decision</p>
             </div>
             <div class="feature-card">
                 <div class="feature-icon">
@@ -876,7 +797,7 @@
                     </svg>
                 </div>
                 <h3 data-i18n="feature_region_title">Region Detection</h3>
-                <p data-i18n="feature_region_desc">Automatic identification and highlighting of suspicious facial regions</p>
+                <p data-i18n="feature_region_desc">Highlighting of the regions that weighed most in the model's decision</p>
             </div>
             <div class="feature-card">
                 <div class="feature-icon">
@@ -889,47 +810,6 @@
                 <h3 data-i18n="feature_confidence_title">Confidence Scoring</h3>
                 <p data-i18n="feature_confidence_desc">Detailed probability distributions with interpretable confidence levels</p>
             </div>
-            <div class="feature-card">
-                <div class="feature-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
-                    </svg>
-                </div>
-                <h3 data-i18n="feature_realtime_title">Real-time Analysis</h3>
-                <p data-i18n="feature_realtime_desc">Sub-300ms inference time with optimized preprocessing pipeline</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Performance Section -->
-    <section id="performance" class="performance">
-        <div class="performance-container">
-            <h2 class="section-title" data-i18n="performance_title">Model Performance</h2>
-            <p style="text-align: center; color: var(--text-secondary); margin-bottom: 2rem;" data-i18n="performance_subtitle">
-                Trained and validated on academic benchmark datasets with research-grade metrics
-            </p>
-            <div class="performance-grid">
-                <div class="performance-card">
-                    <div class="performance-value">98.05%</div>
-                    <div class="performance-label" data-i18n="metric_accuracy">Accuracy</div>
-                </div>
-                <div class="performance-card">
-                    <div class="performance-value">98.21%</div>
-                    <div class="performance-label" data-i18n="metric_precision">Precision</div>
-                </div>
-                <div class="performance-card">
-                    <div class="performance-value">98.84%</div>
-                    <div class="performance-label" data-i18n="metric_recall">Recall</div>
-                </div>
-                <div class="performance-card">
-                    <div class="performance-value">98.52%</div>
-                    <div class="performance-label" data-i18n="metric_f1">F1 Score</div>
-                </div>
-                <div class="performance-card">
-                    <div class="performance-value">0.9928</div>
-                    <div class="performance-label" data-i18n="metric_auc">AUC-ROC</div>
-                </div>
-            </div>
         </div>
     </section>
 
@@ -939,20 +819,16 @@
             <h2 class="section-title" data-i18n="about_title">About DeepGuard</h2>
             <p data-i18n="about_p1">
                 DeepGuard is a cutting-edge deepfake detection system built with modern AI techniques. 
-                Using a ConvNeXt-Base architecture and trained on 28,000+ professional samples from 
-                FaceForensics++ and Celeb-DF datasets, it achieves research-level performance.
+                It uses a ConvNeXt-Base architecture trained on 28,772 face crops split between training, validation and test from
+                FaceForensics++ and Celeb-DF datasets.
             </p>
-            <p data-i18n="about_p2">
-                The system provides full explainability through Grad-CAM visualizations, allowing users 
-                to understand exactly why a prediction was made. For videos, frame-by-frame timeline 
-                analysis helps identify which portions may have been manipulated.
-            </p>
+            <p data-i18n="about_p2">With Grad-CAM, the attention map shows the areas that weighed most in the model's decision. For videos, the frame-by-frame timeline shows the frames the model flagged.</p>
             <div class="creator-card">
                 <h4>Rania AMIL</h4>
                 <p data-i18n="about_role">Aspiring ML Engineer</p>
                 <p data-i18n="about_education">MsC Computer Science & Data Science</p>
                 <div class="social-links">
-                    <a href="https://github.com/rania-amil" class="social-link" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                    <a href="https://github.com/raniaamil" class="social-link" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
                         <svg viewBox="0 0 24 24" fill="currentColor">
                             <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
                         </svg>
@@ -974,69 +850,32 @@
             <p class="contact-subtitle" data-i18n="contact_subtitle">
                 Have feedback, found a bug, or want to suggest a feature? I'd love to hear from you!
             </p>
-            <form class="contact-form" id="contactForm">
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="contactName" data-i18n="contact_name">Name</label>
-                        <input type="text" id="contactName" name="name" data-i18n-placeholder="contact_name_placeholder" placeholder="Your name" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="contactEmail" data-i18n="contact_email">Email</label>
-                        <input type="email" id="contactEmail" name="email" data-i18n-placeholder="contact_email_placeholder" placeholder="your@email.com" required>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label for="contactSubject" data-i18n="contact_subject">Subject</label>
-                    <select id="contactSubject" name="subject" required>
-                        <option value="" disabled selected data-i18n="contact_subject_placeholder">Select a topic...</option>
-                        <option value="bug" data-i18n="contact_subject_bug">Bug Report</option>
-                        <option value="feature" data-i18n="contact_subject_feature">Feature Request</option>
-                        <option value="feedback" data-i18n="contact_subject_feedback">General Feedback</option>
-                        <option value="collab" data-i18n="contact_subject_collab">Collaboration</option>
-                        <option value="other" data-i18n="contact_subject_other">Other</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="contactMessage" data-i18n="contact_message">Message</label>
-                    <textarea id="contactMessage" name="message" data-i18n-placeholder="contact_message_placeholder" placeholder="Tell me more..." required></textarea>
-                </div>
-                <button type="submit" class="btn-primary submit-btn" data-i18n="contact_submit">Send Message</button>
-            </form>
+            <div class="contact-actions">
+                <a href="mailto:contact.deepguard@gmail.com?subject=DeepGuard%20%E2%80%93%20detection%20error" class="btn-primary" data-i18n="contact_report_link" data-i18n-subject="contact_report_subject">Report a detection error</a>
+                <p class="contact-note" data-i18n="contact_report_note">Describe the problem without attaching any personal photo or video.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Privacy Section -->
+    <section id="privacy" class="privacy">
+        <div class="privacy-container">
+            <h2 class="section-title" data-i18n="privacy_title">Privacy</h2>
+            <p data-i18n="privacy_media">Images you send are analyzed and then not kept: the largest ones go through a temporary file, deleted after the analysis. Videos are written to a temporary folder, deleted after the analysis. If you provide a URL, the server downloads the media to analyze it.</p>
+            <p data-i18n="privacy_logs">The application's technical logs only record the media type, its size and the outcome of the operation, without any file name or URL. This change applies to new logs; how long the host keeps older logs is not known.</p>
+            <p data-i18n="privacy_hosting">The analysis is hosted by Hugging Face, on servers located in the United States; the website is hosted by Netlify; fonts are loaded from Google Fonts. These providers may keep their own technical logs (including your IP address), under their own terms.</p>
+            <p data-i18n="privacy_cookies">No cookies or audience measurement: only the chosen language is saved in your browser. Global usage counters, without personal data, are publicly visible.</p>
+            <p><span data-i18n="privacy_contact_label">Contact:</span> <a href="mailto:contact.deepguard@gmail.com">contact.deepguard@gmail.com</a></p>
         </div>
     </section>
 
     <!-- Footer -->
     <footer class="footer">
         <p data-i18n="footer_copyright">© 2025 DeepGuard. Created by Rania AMIL.</p>
+        <p data-i18n="footer_license">Code under the MIT license. The trained model is offered for non-profit use only; the rights to reuse the weights are not established.</p>
+        <p><a href="#privacy" data-i18n="footer_privacy">Privacy</a></p>
     </footer>
 
     <script src="js/i18n.js"></script>
-    <script>
-        // Contact form handling
-        document.getElementById('contactForm')?.addEventListener('submit', function(e) {
-            e.preventDefault();
-            
-            const formData = {
-                name: document.getElementById('contactName').value,
-                email: document.getElementById('contactEmail').value,
-                subject: document.getElementById('contactSubject').value,
-                message: document.getElementById('contactMessage').value
-            };
-            
-            console.log('Contact form submitted:', formData);
-            
-            // Show success message
-            const btn = this.querySelector('.submit-btn');
-            const originalText = btn.textContent;
-            btn.textContent = '✓ Sent!';
-            btn.style.background = 'var(--success)';
-            
-            setTimeout(() => {
-                btn.textContent = originalText;
-                btn.style.background = '';
-                this.reset();
-            }, 3000);
-        });
-    </script>
 </body>
 </html>
