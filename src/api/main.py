@@ -47,11 +47,6 @@ from src.video.analyzer import create_enhanced_video_analyzer
 import httpx
 
 
-# Révision figée pour savoir quelle version des poids est chargée.
-# À mettre à jour volontairement après un réentraînement.
-MODEL_REVISION = "2a311723666d8cee3731b41b4120ceb17c63d01f"
-
-
 # Pydantic Models
 class URLPayload(BaseModel):
     url: str
@@ -164,8 +159,7 @@ async def startup_event():
 
     model_path = hf_hub_download(
         repo_id="raniaamil/deepguard-convnext",
-        filename="poids-propres/best_convnext_deepguard_v3_statedict.pth",
-        revision=MODEL_REVISION,
+        filename="best_convnext_deepguard_v3.pth",
         token=token
     )
 
