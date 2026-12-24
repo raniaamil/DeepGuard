@@ -360,11 +360,10 @@ window.DeepGuardUtils = {
             if (frame.face_detected && frame.is_fake !== null) {
                 className += frame.is_fake ? ' fake' : ' real';
                 height = Math.max(20, frame.confidence * 100);
-                const verdict = window.i18n.t(frame.is_fake ? 'timeline_fake' : 'timeline_real');
-                tooltip += ` | ${verdict} (${(frame.confidence * 100).toFixed(1)}%)`;
+                tooltip += ` | ${frame.prediction} (${(frame.confidence * 100).toFixed(1)}%)`;
             } else {
                 className += ' no-face';
-                tooltip += ` | ${window.i18n.t('timeline_no_face')}`;
+                tooltip += ' | No face detected';
             }
 
             return `<div class="${className}" style="height: ${height}%" data-tooltip="${tooltip}" data-index="${index}"></div>`;

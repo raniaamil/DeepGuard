@@ -13,6 +13,8 @@ import socket
 from typing import List
 from urllib.parse import urlparse
 
+from .logger import logger
+
 
 ALLOWED_SCHEMES = {"http", "https"}
 
@@ -128,4 +130,5 @@ def validate_redirect_target(url: str) -> str:
     qu'un domaine public ne redirige vers une adresse interne.
     """
     validated = validate_public_url(url)
+    logger.info(f"Redirect target validated: {url}")
     return validated

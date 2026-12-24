@@ -200,6 +200,6 @@ def format_error_response(error: Exception, detail: str = None) -> dict:
     """
     return {
         "error": error.__class__.__name__,
-        "message": "An error occurred.",
+        "message": str(error),
         "detail": detail
     }
