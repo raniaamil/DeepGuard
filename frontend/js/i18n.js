@@ -79,6 +79,16 @@ const translations = {
 
         // Footer
         footer_copyright: "© 2025 DeepGuard. Created by Rania AMIL.",
+        contact_sent: "✓ Sent",
+        contact_error: "Sending failed. Please try again later.",
+        contact_subject_error: "Detection error",
+        privacy_title: "Privacy",
+        privacy_1: "Controller: Rania Amil.",
+        privacy_2: "Analysed files: your image or video is sent for analysis to a server located in the United States (Hugging Face). The application does not keep it after the analysis.",
+        privacy_3: "Technical logs: the server may record the file name, the address (URL) provided and your IP address.",
+        privacy_4: "Contact form: your name, email and message are used to reply to you. They are stored by Netlify, the website host.",
+        privacy_5: "Browser: no cookies; your chosen language is saved on your device. Fonts are loaded from Google Fonts, which receives your IP address.",
+        privacy_6: "Your rights: to access or delete your data, use the contact form.",
 
         // App Page
         app_title: "AI Deepfake Detection",
@@ -357,6 +367,16 @@ const translations = {
 
         // Footer
         footer_copyright: "© 2025 DeepGuard. Créé par Rania AMIL.",
+        contact_sent: "✓ Envoyé",
+        contact_error: "L'envoi a échoué. Réessayez plus tard.",
+        contact_subject_error: "Erreur de détection",
+        privacy_title: "Confidentialité",
+        privacy_1: "Responsable : Rania Amil.",
+        privacy_2: "Fichiers analysés : votre image ou vidéo est envoyée pour analyse à un serveur situé aux États-Unis (Hugging Face). L'application ne la conserve pas après l'analyse.",
+        privacy_3: "Journaux techniques : le serveur peut enregistrer le nom du fichier, l'adresse (URL) fournie et votre adresse IP.",
+        privacy_4: "Formulaire de contact : votre nom, votre e-mail et votre message servent à vous répondre. Ils sont enregistrés chez Netlify, l'hébergeur du site.",
+        privacy_5: "Navigateur : pas de cookie ; la langue choisie est mémorisée sur votre appareil. Les polices viennent de Google Fonts, qui reçoit votre adresse IP.",
+        privacy_6: "Vos droits : pour consulter ou supprimer vos données, utilisez le formulaire de contact.",
 
         // App Page
         app_title: "Détection de Deepfakes par IA",
@@ -635,6 +655,16 @@ const translations = {
 
         // Footer
         footer_copyright: "© 2025 DeepGuard. Creado por Rania AMIL.",
+        contact_sent: "✓ Enviado",
+        contact_error: "El envío ha fallado. Inténtelo más tarde.",
+        contact_subject_error: "Error de detección",
+        privacy_title: "Privacidad",
+        privacy_1: "Responsable: Rania Amil.",
+        privacy_2: "Archivos analizados: su imagen o vídeo se envía para su análisis a un servidor situado en Estados Unidos (Hugging Face). La aplicación no lo conserva después del análisis.",
+        privacy_3: "Registros técnicos: el servidor puede registrar el nombre del archivo, la dirección (URL) proporcionada y su dirección IP.",
+        privacy_4: "Formulario de contacto: su nombre, correo y mensaje sirven para responderle. Netlify, el proveedor de alojamiento del sitio, los almacena.",
+        privacy_5: "Navegador: sin cookies; el idioma elegido se guarda en su dispositivo. Las fuentes se cargan desde Google Fonts, que recibe su dirección IP.",
+        privacy_6: "Sus derechos: para consultar o eliminar sus datos, utilice el formulario de contacto.",
 
         // App Page
         app_title: "Detección de Deepfakes con IA",

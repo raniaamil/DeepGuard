@@ -981,7 +981,9 @@
             <p class="contact-subtitle" data-i18n="contact_subtitle">
                 Have feedback, found a bug, or want to suggest a feature? I'd love to hear from you!
             </p>
-            <form class="contact-form" id="contactForm">
+            <form class="contact-form" id="contactForm" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+                <input type="hidden" name="form-name" value="contact">
+                <p hidden><label>Leave this field empty <input type="text" name="bot-field" tabindex="-1" autocomplete="off"></label></p>
                 <div class="form-row">
                     <div class="form-group">
                         <label for="contactName" data-i18n="contact_name">Name</label>
@@ -996,6 +998,7 @@
                     <label for="contactSubject" data-i18n="contact_subject">Subject</label>
                     <select id="contactSubject" name="subject" required>
                         <option value="" disabled selected data-i18n="contact_subject_placeholder">Select a topic...</option>
+                        <option value="detection_error" data-i18n="contact_subject_error">Detection error</option>
                         <option value="bug" data-i18n="contact_subject_bug">Bug Report</option>
                         <option value="feature" data-i18n="contact_subject_feature">Feature Request</option>
                         <option value="feedback" data-i18n="contact_subject_feedback">General Feedback</option>
@@ -1008,40 +1011,65 @@
                     <textarea id="contactMessage" name="message" data-i18n-placeholder="contact_message_placeholder" placeholder="Tell me more..." required></textarea>
                 </div>
                 <button type="submit" class="btn-primary submit-btn" data-i18n="contact_submit">Send Message</button>
+                <p class="form-error" id="contactError" role="alert" data-i18n="contact_error" hidden>Sending failed. Please try again later.</p>
             </form>
+        </div>
+    </section>
+
+    <!-- Privacy Section -->
+    <section id="privacy" class="privacy-section">
+        <div class="privacy-container">
+            <h2 class="section-title" data-i18n="privacy_title">Privacy</h2>
+            <ol class="privacy-list">
+                <li data-i18n="privacy_1">Controller: Rania Amil.</li>
+                <li data-i18n="privacy_2">Analysed files: your image or video is sent for analysis to a server located in the United States (Hugging Face). The application does not keep it after the analysis.</li>
+                <li data-i18n="privacy_3">Technical logs: the server may record the file name, the address (URL) provided and your IP address.</li>
+                <li data-i18n="privacy_4">Contact form: your name, email and message are used to reply to you. They are stored by Netlify, the website host.</li>
+                <li data-i18n="privacy_5">Browser: no cookies; your chosen language is saved on your device. Fonts are loaded from Google Fonts, which receives your IP address.</li>
+                <li data-i18n="privacy_6">Your rights: to access or delete your data, use the contact form.</li>
+            </ol>
         </div>
     </section>
 
     <!-- Footer -->
     <footer class="footer">
         <p data-i18n="footer_copyright">© 2025 DeepGuard. Created by Rania AMIL.</p>
+        <p><a href="#privacy" class="privacy-link" data-i18n="privacy_title">Privacy</a></p>
     </footer>
 
     <script src="js/i18n.js"></script>
     <script>
-        // Contact form handling
-        document.getElementById('contactForm')?.addEventListener('submit', function(e) {
+        // Contact form handling (Netlify Forms)
+        document.getElementById('contactForm')?.addEventListener('submit', async function(e) {
             e.preventDefault();
-            
-            const formData = {
-                name: document.getElementById('contactName').value,
-                email: document.getElementById('contactEmail').value,
-                subject: document.getElementById('contactSubject').value,
-                message: document.getElementById('contactMessage').value
-            };
-            
-            console.log('Contact form submitted:', formData);
-            
-            // Show success message
-            const btn = this.querySelector('.submit-btn');
-            const originalText = btn.textContent;
-            btn.textContent = '✓ Sent!';
+
+            const form = this;
+            const btn = form.querySelector('.submit-btn');
+            const error = document.getElementById('contactError');
+            btn.disabled = true;
+            error.hidden = true;
+
+            try {
+                const response = await fetch('/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: new URLSearchParams(new FormData(form)).toString()
+                });
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+            } catch {
+                error.hidden = false;
+                btn.disabled = false;
+                return;
+            }
+
+            form.reset();
+            btn.textContent = window.i18n.t('contact_sent');
             btn.style.background = 'var(--success)';
-            
+
             setTimeout(() => {
-                btn.textContent = originalText;
+                btn.textContent = window.i18n.t('contact_submit');
                 btn.style.background = '';
-                this.reset();
+                btn.disabled = false;
             }, 3000);
         });
     </script>

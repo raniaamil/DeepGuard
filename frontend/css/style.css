@@ -1611,3 +1611,46 @@ body::before {
 .hero-stats + .scores-note {
     margin: -1.5rem 0 2rem;
 }
+
+/* ============================================
+   CONTACT ERROR AND PRIVACY NOTICE
+   ============================================ */
+
+.form-error {
+    margin-top: 0.75rem;
+    color: var(--error-light);
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+.privacy-section {
+    padding: 4rem 0;
+    scroll-margin-top: 80px;
+}
+
+.privacy-container {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 0 2rem;
+}
+
+.privacy-list {
+    margin-top: 1.5rem;
+    padding-left: 1.25rem;
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+.privacy-list li + li {
+    margin-top: 0.75rem;
+}
+
+.privacy-link {
+    color: var(--violet-light);
+}
+
+.app-privacy {
+    margin-top: 0.75rem;
+    font-size: 0.875rem;
+}
