@@ -28,6 +28,16 @@ DeepGuard est une application complète de détection de deepfakes combinant un 
 
 ---
 
+##  Usage prévu
+
+**Démonstration technique**
+
+DeepGuard illustre la détection de deepfakes. Ce n'est pas un outil de vérification.
+
+Ne l'utilisez pas pour une enquête policière, judiciaire ou privée, comme preuve devant un tribunal ou une administration, ni à des fins commerciales.
+
+---
+
 ##  Fonctionnalités
 
 - **Analyse d'images** — Détection deepfake avec heatmap Grad-CAM, score de confiance et détection de régions suspectes
@@ -48,6 +58,8 @@ DeepGuard est une application complète de détection de deepfakes combinant un 
 | Recall     | 98.84%   |
 | F1 Score   | 98.52%   |
 | AUC-ROC    | 0.9928   |
+
+Scores mesurés sur notre jeu de test, sur des visages découpés. Ils sont probablement surestimés.
 
 **Datasets d'entraînement :** FaceForensics++ (Deepfakes, Face2Face, FaceSwap, NeuralTextures) + Celeb-DF v2
 

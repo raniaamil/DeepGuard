@@ -1565,3 +1565,49 @@ body::before {
     font-style: italic;
     transition: opacity 0.3s ease;
 }
+
+/* ============================================
+   INFORMATION NOTICES
+   ============================================ */
+
+.demo-notice {
+    max-width: 640px;
+    margin: 1.5rem auto 0;
+    padding: 1rem 1.25rem;
+    background: var(--bg-card);
+    border: 1px solid var(--warning);
+    border-radius: 12px;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.demo-notice p + p {
+    margin-top: 0.35rem;
+}
+
+.demo-notice-title {
+    color: var(--warning);
+    font-weight: 600;
+}
+
+.result-warning {
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--warning);
+    color: var(--text-primary);
+    font-size: 0.875rem;
+}
+
+.scores-note {
+    margin-top: 1rem;
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.hero-stats + .scores-note {
+    margin: -1.5rem 0 2rem;
+}

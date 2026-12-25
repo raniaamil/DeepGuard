@@ -88,6 +88,7 @@ class ResultsDisplay {
             </div>
             <div class="result-confidence">${confidence}%</div>
             <p class="result-description">${description}</p>
+            <p class="result-warning">${this.t('result_warning')}</p>
         `;
     }
 
@@ -501,6 +502,7 @@ class ResultsDisplay {
                     <div class="metric-item"><div class="metric-value">${metrics.auc_roc || '0.9928'}</div><div class="metric-label">${this.t('metric_auc')}</div></div>
                     <div class="metric-item"><div class="metric-value">${metrics.training_samples || '28k+'}</div><div class="metric-label">${this.t('model_training')}</div></div>
                 </div>
+                <p class="scores-note">${this.t('scores_note')}</p>
             </div>
         `;
     }

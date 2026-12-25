@@ -83,6 +83,11 @@ const translations = {
         // App Page
         app_title: "AI Deepfake Detection",
         app_subtitle: "Upload an image or video to analyze for deepfake manipulation with full explainability",
+        demo_title: "Technical demo",
+        demo_text: "DeepGuard illustrates deepfake detection. It is not a verification tool.",
+        demo_restriction: "Do not use it for police, judicial or private investigations, as evidence before a court or public authority, or for commercial purposes.",
+        result_warning: "The model can be wrong. This result is not proof.",
+        scores_note: "Scores measured on our test set, on cropped faces. They are probably overestimated.",
         tab_image: "Image Analysis",
         tab_video: "Video Analysis",
 
@@ -354,6 +359,11 @@ const translations = {
         // App Page
         app_title: "Détection de Deepfakes par IA",
         app_subtitle: "Téléchargez une image ou vidéo pour analyser les manipulations deepfake avec explicabilité complète",
+        demo_title: "Démonstration technique",
+        demo_text: "DeepGuard illustre la détection de deepfakes. Ce n'est pas un outil de vérification.",
+        demo_restriction: "Ne l'utilisez pas pour une enquête policière, judiciaire ou privée, comme preuve devant un tribunal ou une administration, ni à des fins commerciales.",
+        result_warning: "Le modèle peut se tromper. Ce résultat n'est pas une preuve.",
+        scores_note: "Scores mesurés sur notre jeu de test, sur des visages découpés. Ils sont probablement surestimés.",
         tab_image: "Analyse d'Image",
         tab_video: "Analyse Vidéo",
 
@@ -625,6 +635,11 @@ const translations = {
         // App Page
         app_title: "Detección de Deepfakes con IA",
         app_subtitle: "Sube una imagen o video para analizar manipulaciones deepfake con explicabilidad completa",
+        demo_title: "Demostración técnica",
+        demo_text: "DeepGuard ilustra la detección de deepfakes. No es una herramienta de verificación.",
+        demo_restriction: "No la utilice para investigaciones policiales, judiciales o privadas, como prueba ante un tribunal o una administración, ni con fines comerciales.",
+        result_warning: "El modelo puede equivocarse. Este resultado no constituye una prueba.",
+        scores_note: "Puntuaciones medidas en nuestro conjunto de prueba, sobre rostros recortados. Probablemente están sobreestimadas.",
         tab_image: "Análisis de Imagen",
         tab_video: "Análisis de Video",
 
