@@ -34,7 +34,7 @@ DeepGuard est une application complète de détection de deepfakes combinant un 
 
 DeepGuard illustre la détection de deepfakes. Ce n'est pas un outil de vérification.
 
-Ne l'utilisez pas pour une enquête policière, judiciaire ou privée, comme preuve devant un tribunal ou une administration, ni à des fins commerciales.
+Ne l'utilisez pas pour une enquête policière, judiciaire ou privée, comme preuve devant un tribunal ou une administration, ni à des fins commerciales. DeepGuard ne doit pas être transformé en système d'IA à haut risque au sens du règlement européen sur l'IA, par exemple pour évaluer la fiabilité d'une preuve pour le compte d'une autorité répressive.
 
 ---
 
