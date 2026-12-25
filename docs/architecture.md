@@ -62,7 +62,7 @@ Input Image (224×224×3)
 - Hébergé sur Hugging Face : `raniaamil/deepguard-convnext`
 - Fichier : `best_convnext_deepguard_v3.pth`
 - Contient : `model_state_dict` (checkpoint PyTorch)
-- Taille : ~350 MB
+- Taille : ~1.06 GB
 
 ---
 
@@ -225,7 +225,7 @@ Agrégation :
 ### Frontend → Netlify
 
 - **Méthode :** Déploiement du dossier `frontend/` comme site statique
-- **URL :** deepguard.netlify.app
+- **URL :** deep-guard.netlify.app
 
 ### Variables d'environnement
 

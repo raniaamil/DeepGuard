@@ -78,7 +78,8 @@ class ResultsDisplay {
         const status = isReal ? this.t('result_real') : this.t('result_fake');
         const statusIcon = isReal ? this.icon('shield', 32) : this.icon('warning', 32);
         const confidence = (result.confidence * 100).toFixed(1);
-        const description = isReal ? this.t('result_real_desc') : this.t('result_fake_desc');
+        const realDescKey = cardId === 'videoResultCard' ? 'result_real_desc_video' : 'result_real_desc';
+        const description = isReal ? this.t(realDescKey) : this.t('result_fake_desc');
 
         card.className = `result-card ${isReal ? 'real' : 'fake'} animate-fadeIn`;
         card.innerHTML = `

@@ -24,7 +24,7 @@ pinned: false
 
 DeepGuard est une application complète de détection de deepfakes combinant un modèle ConvNeXt-Base entraîné sur 28 000+ images avec une API FastAPI et une interface web moderne. Le système fournit une explicabilité complète via Grad-CAM, permettant de comprendre visuellement pourquoi une prédiction a été faite.
 
-** Démo live :** [deepguard.netlify.app](https://deep-guard.netlify.app)
+** Démo live :** [deep-guard.netlify.app](https://deep-guard.netlify.app)
 
 ---
 
@@ -106,13 +106,13 @@ DeepGuard/
 ### Prérequis
 
 - Python 3.9+
-- Le modèle ConvNeXt-Base (~350 MB, téléchargé automatiquement depuis Hugging Face)
+- Le modèle ConvNeXt-Base (~1.06 GB, téléchargé automatiquement depuis Hugging Face)
 
 ### Backend (API)
 
 ```bash
 # Cloner le dépôt
-git clone https://github.com/rania-amil/DeepGuard.git
+git clone https://github.com/raniaamil/DeepGuard.git
 cd DeepGuard
 
 # Créer un environnement virtuel
@@ -180,5 +180,5 @@ Ce projet est distribué sous licence MIT. Voir le fichier [LICENSE](LICENSE) po
 
 **Rania AMIL** — Conceptrice Développeuse d'Applications · Aspirante Ingénieure ML
 
-- GitHub : [github.com/rania-amil](https://github.com/rania-amil)
+- GitHub : [github.com/raniaamil](https://github.com/raniaamil)
 - LinkedIn : [linkedin.com/in/rania-amil](https://linkedin.com/in/rania-amil)

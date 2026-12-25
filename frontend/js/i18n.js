@@ -116,6 +116,7 @@ const translations = {
         result_real: "REAL",
         result_fake: "FAKE",
         result_real_desc: "This image appears to be authentic.",
+        result_real_desc_video: "This video appears to be authentic.",
         result_fake_desc: "Deepfake manipulation detected.",
 
         // Explainability
@@ -172,6 +173,7 @@ const translations = {
         limitations_title: "Limitations",
         limitation_1: "Works best on frontal faces",
         limitation_2: "May be less accurate on heavily compressed images",
+        limitation_2_video: "May be less accurate on heavily compressed videos",
         limitation_3: "Optimized for face manipulation detection",
         limitation_4: "New manipulation techniques may not be detected",
 
@@ -294,7 +296,7 @@ const translations = {
         hero_title_2: "Deepfakes",
         hero_title_3: "avec précision IA",
         hero_subtitle: "Modèle ConvNeXt-Base avancé atteignant 98% de précision avec explicabilité complète. Analysez images et vidéos instantanément avec visualisations Grad-CAM.",
-        hero_stat_accuracy: "Précision",
+        hero_stat_accuracy: "Exactitude",
         hero_stat_training: "Images d'entraînement",
         hero_stat_inference: "Temps d'inférence",
         hero_btn_try: "Essayer DeepGuard",
@@ -322,7 +324,7 @@ const translations = {
         // Performance Section
         performance_title: "Performance du Modèle",
         performance_subtitle: "Entraîné et validé sur des datasets académiques avec métriques de niveau recherche",
-        metric_accuracy: "Précision",
+        metric_accuracy: "Exactitude",
         metric_precision: "Précision",
         metric_recall: "Rappel",
         metric_f1: "Score F1",
@@ -392,6 +394,7 @@ const translations = {
         result_real: "AUTHENTIQUE",
         result_fake: "FAUX",
         result_real_desc: "Cette image semble être authentique.",
+        result_real_desc_video: "Cette vidéo semble être authentique.",
         result_fake_desc: "Manipulation deepfake détectée.",
 
         // Explainability
@@ -448,6 +451,7 @@ const translations = {
         limitations_title: "Limitations",
         limitation_1: "Fonctionne mieux sur les visages de face",
         limitation_2: "Peut être moins précis sur les images fortement compressées",
+        limitation_2_video: "Peut être moins précis sur les vidéos fortement compressées",
         limitation_3: "Optimisé pour la détection de manipulation faciale",
         limitation_4: "Les nouvelles techniques de manipulation peuvent ne pas être détectées",
 
@@ -570,7 +574,7 @@ const translations = {
         hero_title_2: "Deepfakes",
         hero_title_3: "con precisión IA",
         hero_subtitle: "Modelo ConvNeXt-Base avanzado con 98% de precisión y explicabilidad completa. Analiza imágenes y videos instantáneamente con visualizaciones Grad-CAM.",
-        hero_stat_accuracy: "Precisión",
+        hero_stat_accuracy: "Exactitud",
         hero_stat_training: "Imágenes de entrenamiento",
         hero_stat_inference: "Tiempo de inferencia",
         hero_btn_try: "Probar DeepGuard",
@@ -598,7 +602,7 @@ const translations = {
         // Performance Section
         performance_title: "Rendimiento del Modelo",
         performance_subtitle: "Entrenado y validado en datasets académicos con métricas de nivel de investigación",
-        metric_accuracy: "Precisión",
+        metric_accuracy: "Exactitud",
         metric_precision: "Precisión",
         metric_recall: "Recall",
         metric_f1: "Puntuación F1",
@@ -668,6 +672,7 @@ const translations = {
         result_real: "AUTÉNTICO",
         result_fake: "FALSO",
         result_real_desc: "Esta imagen parece ser auténtica.",
+        result_real_desc_video: "Este video parece ser auténtico.",
         result_fake_desc: "Manipulación deepfake detectada.",
 
         // Explainability
@@ -724,6 +729,7 @@ const translations = {
         limitations_title: "Limitaciones",
         limitation_1: "Funciona mejor en rostros frontales",
         limitation_2: "Puede ser menos preciso en imágenes muy comprimidas",
+        limitation_2_video: "Puede ser menos preciso en videos muy comprimidos",
         limitation_3: "Optimizado para detección de manipulación facial",
         limitation_4: "Las nuevas técnicas de manipulación pueden no ser detectadas",
 
